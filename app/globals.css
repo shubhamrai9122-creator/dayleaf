@@ -1658,19 +1658,6 @@ select {
     animation: none;
   }
 }
-
-/* public demo notice */
-.demoNote {
-  justify-content: space-between;
-  gap: 10px;
-  margin: -8px 0 18px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: #fff7e6;
-  border: 1px solid #f3dfb3;
-  color: #6b4d12;
-  font-size: 0.9rem;
-}
 .bubble.thinking {
   opacity: 0.75;
   animation: pulse 1.4s ease-in-out infinite;

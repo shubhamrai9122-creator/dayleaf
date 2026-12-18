@@ -56,7 +56,7 @@ Open the local address printed by the dev server. The development sign-in uses a
 
 ## Public demo on Vercel
 
-[Try the demo](https://dayleaf-alpha.vercel.app). It is a static build of the same dashboard with no sign-in, server or database. It opens with a synthetic sample week for “Asha”, and every change stays in that visitor's browser (localStorage). **Reset demo** clears it.
+[Try the demo](https://dayleaf-alpha.vercel.app). It is a static build of the same dashboard with no sign-in, server or database. It opens with a synthetic sample week for “Asha”, and every change stays in that visitor's browser (localStorage). **Reset demo** in the footer clears it.
 
 - `app/journal.ts` loads and saves the journal: through `/api/journal` in the private app, or through localStorage when built with `VITE_DEMO=1`.
 - `demo/` and `vite.demo.config.ts` build the single-page demo into `dist-demo`. Run `npm run build:demo`, then `npm run preview:demo`.

@@ -280,16 +280,6 @@ export default function Home() {
         </div>
       </header>
       <main className="shell" key={p.id}>
-        {isDemo && (
-          <div className="demoNote line wrap" role="note">
-            <span>
-              <b>Demo</b> · Sample data, saved only in this browser. Nothing is sent to a server.
-            </span>
-            <button className="subtle" onClick={resetDemo}>
-              Reset demo
-            </button>
-          </div>
-        )}
         {error && (
           <div className="warn line wrap" role="alert">
             <CircleAlert />
@@ -562,6 +552,14 @@ export default function Home() {
             <button aria-pressed={threeOn} onClick={() => setThree(!threeOn)}>
               3D scenes {threeOn ? "on" : "off"}
             </button>
+            {isDemo && (
+              <>
+                {" · "}
+                <button title="Clear this browser's journal and reload the sample week" onClick={resetDemo}>
+                  Reset demo
+                </button>
+              </>
+            )}
           </small>
         </footer>
       </main>
