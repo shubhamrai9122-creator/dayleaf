@@ -1,0 +1,50 @@
+# Dayleaf
+
+[Open the private app](https://dayleaf-personal-7x4.lovablecaramel128.chatgpt.site)
+
+![Dayleaf landscape](./public/hills.jpg)
+
+Dayleaf is a personal wellness journal for adults who cook Indian meals at home. Picking a dinner that uses what is in the kitchen, recording a portion and seeing what has already been eaten can take three separate tools. Here the weekly plan and the coach read the same journal.
+
+## Using Dayleaf
+
+1. Open **Preferences** with the gear. Choose your diet and focus. Try adding “rice, chickpeas, spinach” to the pantry. Adjust the example targets to suit your situation.
+2. In **Meal plan**, choose a day, open a recipe or use the swap control to select another dish for that day. Heart a favourite to influence upcoming plans.
+3. In **Today**, use **Log meal** to select a dish, add a custom entry or try a photo. Confirm the portion and nutrient estimates. The plus controls also record water and activity. Tap an amount to review or correct it.
+4. Check off habits, start a mindful minute and record mood, sleep and weight. Add personal routines through the pencil button.
+5. Ask **Coach** “How am I doing today?”, “What’s for dinner?” or “आज कितना पानी पिया?” Then open **Progress** and pick a day to edit past entries.
+6. The profile menu switches between up to eight profiles and exports the current profile as JSON. All profiles belong to the same account and are visible to its owner.
+
+## Inspiration and research
+
+[SuperLiving](https://superliving.ai/) focuses on coaching, food logging and wellness plans for Indian households. It announced a **$7 million Series A led by Lightspeed on 25 June 2026** according to [Business Standard](https://www.business-standard.com/companies/start-ups/health-tech-start-up-superliving-raises-7-million-led-by-lightspeed-126062500957_1.html). Its [pricing explanation](https://superlivingapp.com/blog/is-superliving-app-real-or-fake/) describes a free starting experience, a subscription and one-time courses.
+
+Dayleaf is an independent implementation with original artwork and code. Its emphasis is on editable meals and private on-device matching. It does not connect to SuperLiving accounts or use their private APIs, assets or data. [Open Food Facts for mobile](https://github.com/openfoodfacts/smooth-app) is a related open-source project for looking up food products, distributed under Apache-2.0. Its code was not incorporated. The included [DM Sans font](https://github.com/google/fonts/tree/main/ofl/dmsans) is distributed under the [SIL Open Font License](public/DM-Sans-OFL.txt).
+
+## Intelligence and limits
+
+- **Meal ranking** in `app/model.ts` filters dishes by diet and ingredient text, rotates the daily menu and scores foods using pantry matches, preferences, favourites and recent meals. Explicit swaps take priority. Four example dishes do not constitute a prescribed daily diet.
+- **Mira** in `app/coach.ts` uses local word and character trigram vectors, inverse document frequency and cosine similarity to identify common topics. It retrieves profile, plan, chat and journal context to fill English or Hindi response templates. This is a bounded retrieval assistant. It has no general-purpose LLM, commercial AI key or remote inference dependency. Recipe steps are in English. Browser voice support varies and the browser may process speech remotely.
+- **Photo suggestions** use a centre-weighted colour histogram and nearest-neighbour search over 20 illustrated menu references. The browser alone processes the image. It proposes similar colours and cannot infer quantities, hidden ingredients or nutrients from pixels. Select or correct the dish and serving before saving. Lighting and mixed plates can yield poor matches.
+- **Limits** include editable illustrative nutrition estimates, approximate ingredient filters, and a maximum of 50 saved exchanges per profile. Check actual food labels for allergens. Use a qualified clinician for individual health guidance. Background reading includes [ICMR-NIN Dietary Guidelines for Indians](https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI07052024P.pdf), [WHO healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) and [NHS breathing exercises](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/). The example catalogue is not a verified nutrient database.
+
+## Development
+
+React 19 and TypeScript run with Vinext and a Cloudflare Worker. The server-side journal route checks the Sites identity, validates writes using Zod and stores a versioned JSON document per user in Cloudflare D1 with Drizzle. Conditional writes reject conflicting changes from other tabs. The client keeps unsaved changes in the open tab for retry. A save request is limited to 1.5 MB.
+
+Use Node.js 22.13 or later and npm. From this directory, run the following commands for a fresh local database.
+
+```sh
+npm run install:ci
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_workable_stranger.sql
+npm run dev
+```
+
+Open the local address printed by the dev server. The development sign-in uses a simulated account. Run the SQL migration only once per new local database. Repeat just `npm run dev` for subsequent sessions. Run `npx tsc --noEmit` to check types. Local records are separate from the private deployment.
+
+## Hosting and future work
+
+The Sites manifest binds D1 as DB. Sites supplies the authenticated user on each request, applies tracked migrations and hosts the Worker privately. Outside Sites, an equivalent trusted authentication layer is required before enabling the API. Never trust user-supplied identity headers on a public origin.
+
+Future work includes dietitian-reviewed recipes, evaluation against real meal photos, an optional language model with explicit data controls, independent household logins, and guided exercise courses. For a public demonstration, keep the personal journal private and use a separate deployment with synthetic records.
