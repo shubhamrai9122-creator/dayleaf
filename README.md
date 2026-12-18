@@ -54,6 +54,14 @@ npm run dev
 
 Open the local address printed by the dev server. The development sign-in uses a simulated account. Run the SQL migration only once per new local database. Repeat just `npm run dev` for subsequent sessions. Run `npx tsc --noEmit` to check types. Local records are separate from the private deployment.
 
+## Public demo on Vercel
+
+[Try the demo](https://dayleaf-alpha.vercel.app). It is a static build of the same dashboard with no sign-in, server or database. It opens with a synthetic sample week for “Asha”, and every change stays in that visitor's browser (localStorage). **Reset demo** clears it.
+
+- `app/journal.ts` loads and saves the journal: through `/api/journal` in the private app, or through localStorage when built with `VITE_DEMO=1`.
+- `demo/` and `vite.demo.config.ts` build the single-page demo into `dist-demo`. Run `npm run build:demo`, then `npm run preview:demo`.
+- `vercel.json` tells Vercel to run that build and serve `dist-demo`. Deploy with `npx vercel deploy --prod`.
+
 ## Hosting and future work
 
 The Sites manifest binds D1 as DB. Sites supplies the authenticated user on each request, applies tracked migrations and hosts the Worker privately. Outside Sites, an equivalent trusted authentication layer is required before enabling the API. Never trust user-supplied identity headers on a public origin.

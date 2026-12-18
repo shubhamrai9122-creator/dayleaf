@@ -1,0 +1,11 @@
+# Keep local state and build output out of Vercel uploads.
+node_modules
+.wrangler
+.sites-runtime
+.vinext
+.next
+dist
+dist-demo
+.env*
+.dev.vars*
+*.pem

@@ -54,6 +54,7 @@ import { Breathing, Modal, MealList, DishInfo, Library, MealForm } from "./ui"
 import { Coach, Preferences, Profiles, CheckIn, Progress, exportProfile } from "./views"
 import { HeroScene, Scene, use3D, use3DSetting } from "./three"
 import { useTilt } from "./tilt"
+import { isDemo, loadJournal, saveJournal, resetDemo } from "./journal"
 
 type Tab = "Today" | "Meal plan" | "Coach" | "Progress"
 const tabs = [
@@ -78,7 +79,11 @@ type Overlay =
 type Pop = { kind: Overlay; slot?: number; food?: Food; entry?: Meal }
 const metricIcons = { kcal: Flame, protein: Beef, water: Droplet, activity: Footprints }
 const habitIcons = { stretch: PersonStanding, walk: Footprints, calm: Wind, bed: Moon }
-const statusNames = { saved: "Saved privately", saving: "Saving…", error: "Unsaved changes" }
+const statusNames = {
+  saved: isDemo ? "Saved in this browser" : "Saved privately",
+  saving: "Saving…",
+  error: "Unsaved changes",
+}
 const home = "Today"
 
 export default function Home() {
@@ -121,14 +126,8 @@ export default function Home() {
     }
     window.addEventListener("beforeunload", warn)
     const abort = new AbortController()
-    fetch("/api/journal", { cache: "no-store", signal: abort.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error("Could not open your private journal. Please sign in and retry.")
-        const res = (await r.json()) as {
-          revision: number
-          account: Account | null
-          firstName: string
-        }
+    loadJournal(abort.signal)
+      .then((res) => {
         revision.current = res.revision
         const initial = newProfile(res.firstName || "")
         setData(res.account || { profiles: [initial], selected: initial.id })
@@ -151,14 +150,7 @@ export default function Home() {
     try {
       while (pending.current) {
         const snapshot: Account = pending.current
-        const response = await fetch("/api/journal", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ account: snapshot, revision: revision.current }),
-        })
-        const ret = (await response.json()) as { revision: number; error?: string }
-        if (!response.ok) throw Error(ret.error || "Could not save. Retry when connected.")
-        revision.current = ret.revision
+        revision.current = await saveJournal(snapshot, revision.current)
         if (snapshot === pending.current) pending.current = null
       }
       setStatus("saved")
@@ -288,6 +280,16 @@ export default function Home() {
         </div>
       </header>
       <main className="shell" key={p.id}>
+        {isDemo && (
+          <div className="demoNote line wrap" role="note">
+            <span>
+              <b>Demo</b> · Sample data, saved only in this browser. Nothing is sent to a server.
+            </span>
+            <button className="subtle" onClick={resetDemo}>
+              Reset demo
+            </button>
+          </div>
+        )}
         {error && (
           <div className="warn line wrap" role="alert">
             <CircleAlert />
