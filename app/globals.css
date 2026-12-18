@@ -1538,3 +1538,123 @@ select {
     transition: none !important;
   }
 }
+
+/* ---------- 3D scenes ---------- */
+.canvas3d {
+  position: absolute !important;
+  inset: 0;
+}
+.hero.has3d {
+  background: linear-gradient(180deg, #e9f8ff 0%, #dff5ec 55%, #cfeedd 100%);
+}
+.hero3d {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  animation: fadeIn 0.9s ease both;
+}
+.hero.has3d:before {
+  background: linear-gradient(90deg, #e3f6ef 0%, #e3f6efd9 26%, #e3f6ef66 44%, #e3f6ef00 60%);
+  pointer-events: none;
+}
+.hero.has3d .heroContent {
+  pointer-events: none;
+}
+.hero.has3d .heroContent button {
+  pointer-events: auto;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* metric cards lean toward the pointer */
+.metrics {
+  perspective: 900px;
+}
+.card.stat {
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s;
+  position: relative;
+}
+.card.stat[data-tilt] {
+  transition: transform 0.08s linear, box-shadow 0.35s;
+  box-shadow: 0 18px 34px -20px rgba(16, 62, 49, 0.35);
+}
+.card.stat:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.55), transparent 55%);
+}
+.card.stat[data-tilt]:after {
+  opacity: 1;
+}
+
+/* breathing orb */
+.orbWrap {
+  position: relative;
+  isolation: isolate;
+  width: 172px;
+  height: 172px;
+  margin: 24px auto;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 2px;
+  color: var(--deep);
+}
+.orbWrap b {
+  font-size: 1.8rem;
+}
+.orbWrap .orb {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: -1;
+}
+.orbWrap.has3d {
+  width: 250px;
+  height: 250px;
+  margin: 4px auto;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(7, 60, 40, 0.55);
+}
+.orb3d {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* 3D week chart sits over the 2D tracks, which stay for layout */
+.chart.has3d {
+  position: relative;
+}
+.chart.has3d .track {
+  visibility: hidden;
+}
+.bars3d {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.stat {
+    transform: none !important;
+  }
+  .hero3d {
+    animation: none;
+  }
+}

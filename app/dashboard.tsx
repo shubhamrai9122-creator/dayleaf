@@ -52,6 +52,8 @@ import {
 } from "./model"
 import { Breathing, Modal, MealList, DishInfo, Library, MealForm } from "./ui"
 import { Coach, Preferences, Profiles, CheckIn, Progress, exportProfile } from "./views"
+import { HeroScene, Scene, use3D, use3DSetting } from "./three"
+import { useTilt } from "./tilt"
 
 type Tab = "Today" | "Meal plan" | "Coach" | "Progress"
 const tabs = [
@@ -93,6 +95,9 @@ export default function Home() {
   const [toast, setToast] = useState("")
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [hour, setHour] = useState(12)
+  const three = use3D()
+  const [threeOn, setThree] = use3DSetting()
+  const tilt = useTilt(!three.still)
   useEffect(() => {
     const key = stamp()
     setToday(key)
@@ -294,7 +299,19 @@ export default function Home() {
         )}
         {tab === home && (
           <>
-            <section className="hero">
+            <section className={"hero" + (three.enabled ? " has3d" : "")}>
+              {three.enabled && (
+                <div className="hero3d" aria-hidden>
+                  <Scene>
+                    <HeroScene
+                      filled={slots.map((_, i) => d.meals.some((m) => m.slot === i))}
+                      habits={p.habits.length ? count / p.habits.length : 0}
+                      onPlate={() => log()}
+                      still={three.still}
+                    />
+                  </Scene>
+                </div>
+              )}
               <div className="heroContent">
                 <div className="dayLabel line">
                   <Sun />
@@ -331,7 +348,7 @@ export default function Home() {
                   g = p.targets[k]
                 const go = () => (k === "kcal" || k === "protein" ? log() : show(k))
                 return (
-                  <section className={"card stat " + k} key={k}>
+                  <section className={"card stat " + k} key={k} {...tilt}>
                     <div className="line between">
                       <div className="line metricHead">
                         <span className="tint">
@@ -539,6 +556,10 @@ export default function Home() {
           <small>
             Nutrition estimates are approximate. Targets are editable.{" "}
             <button onClick={() => show("prefs")}>Preferences</button>
+            {" · "}
+            <button aria-pressed={threeOn} onClick={() => setThree(!threeOn)}>
+              3D scenes {threeOn ? "on" : "off"}
+            </button>
           </small>
         </footer>
       </main>
