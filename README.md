@@ -1,6 +1,6 @@
 # Dayleaf
 
-[Open the private app](https://dayleaf-personal-7x4.lovablecaramel128.chatgpt.site)
+[Open Dayleaf on Vercel](https://dayleaf-alpha.vercel.app) · [Original private app](https://dayleaf-personal-7x4.lovablecaramel128.chatgpt.site)
 
 ![Dayleaf landscape](./public/hills.jpg)
 
@@ -35,7 +35,7 @@ Dayleaf is an independent implementation with original artwork and code. Its emp
 ## Intelligence and limits
 
 - **Meal ranking** in `app/model.ts` filters dishes by diet and ingredient text, rotates the daily menu and scores foods using pantry matches, preferences, favourites and recent meals. Explicit swaps take priority. Four example dishes do not constitute a prescribed daily diet.
-- **Mira** in `app/coach.ts` uses local word and character trigram vectors, inverse document frequency and cosine similarity to identify common topics. It retrieves profile, plan, chat and journal context to fill English or Hindi response templates. This is a bounded retrieval assistant. It has no general-purpose LLM, commercial AI key or remote inference dependency. Recipe steps are in English. Browser voice support varies and the browser may process speech remotely.
+- **Mira** in `app/coach.ts` uses local word and character trigram vectors, inverse document frequency and cosine similarity to identify common topics. It retrieves profile, plan, chat and journal context to fill English or Hindi response templates. On Vercel the signed-in user can also opt in to Gemini for a conversation. This shares the question and a journal summary with Google. The summary can include meal, sleep, mood, activity, weight and recent chat details. The local assistant remains available without a key. Recipe steps are in English. Browser voice support varies and the browser may process speech remotely.
 - **Photo suggestions** use a centre-weighted colour histogram and nearest-neighbour search over 20 illustrated menu references. The browser alone processes the image. It proposes similar colours and cannot infer quantities, hidden ingredients or nutrients from pixels. Select or correct the dish and serving before saving. Lighting and mixed plates can yield poor matches.
 - **Limits** include editable illustrative nutrition estimates, approximate ingredient filters, and a maximum of 50 saved exchanges per profile. Check actual food labels for allergens. Use a qualified clinician for individual health guidance. Background reading includes [ICMR-NIN Dietary Guidelines for Indians](https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI07052024P.pdf), [WHO healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) and [NHS breathing exercises](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/). The example catalogue is not a verified nutrient database.
 
@@ -54,17 +54,16 @@ npm run dev
 
 Open the local address printed by the dev server. The development sign-in uses a simulated account. Run the SQL migration only once per new local database. Repeat just `npm run dev` for subsequent sessions. Run `npx tsc --noEmit` to check types. Local records are separate from the private deployment.
 
-## Public demo on Vercel
+## Vercel and MongoDB
 
-[Try the demo](https://dayleaf-alpha.vercel.app). It is a static build of the same dashboard with no sign-in, server or database. It opens with a synthetic sample week for “Asha”, and every change stays in that visitor's browser (localStorage). **Reset demo** clears it.
+[Open Dayleaf](https://dayleaf-alpha.vercel.app) and select **Create account**. Use a username, first name and passphrase of at least 15 characters. Store the passphrase securely because there is no email recovery. New users get one empty profile. No previous sample records or private Sites records are imported. Open the profile menu to sign out or permanently delete the account. Deletion requires the current passphrase.
 
-- `app/journal.ts` loads and saves the journal: through `/api/journal` in the private app, or through localStorage when built with `VITE_DEMO=1`.
-- `demo/` and `vite.demo.config.ts` build the single-page demo into `dist-demo`. Run `npm run build:demo`, then `npm run preview:demo`.
-- `vercel.json` tells Vercel to run that build and serve `dist-demo`. Deploy with `npx vercel deploy --prod`.
-- **Gemini coach (demo only):** Mira's answers come from Google Gemini through the Vercel Function `api/coach.ts`. The browser sends the question and a plain-text journal summary (`journalSummary` in `app/coach.ts`). The key is read on the server from the `GEMINI_API_KEY` secret (add it with `npx vercel env add GEMINI_API_KEY production`, then redeploy). The function tries `gemini-3.5-flash-lite`, then `gemini-3.8-flash` (override with `GEMINI_MODEL`), retrying busy models for up to 15 seconds. Clinical questions never leave the browser, and any failure falls back to Mira's local replies. A small per-address limit slows bursts; set a quota on the key in Google AI Studio as the real cap.
+The Vercel frontend in `web/` uses the shared React dashboard, three.js scenes and the same journal schema. The server functions are in `api/`. The Vercel build uses `npm run build:web` with output in `dist-web`. Run `npm ci` and then `MONGODB_URI=mongodb://127.0.0.1:27017/dayleaf npm run dev:web` for local development with MongoDB. The dev server only listens on loopback. Use a dedicated development database.
 
-## Hosting and future work
+Set `MONGODB_URI` as a sensitive server environment variable on Vercel. The driver uses the database in the URI or defaults to `dayleaf`. To override it, set `MONGODB_DB`. Grant the application read/write and index creation privileges only for the intended database. Use `GEMINI_API_KEY` for optional coach responses. Keep all secrets out of the Vite client and Git.
 
-The Sites manifest binds D1 as DB. Sites supplies the authenticated user on each request, applies tracked migrations and hosts the Worker privately. Outside Sites, an equivalent trusted authentication layer is required before enabling the API. Never trust user-supplied identity headers on a public origin.
+- `dayleaf_members` holds a unique username, random salt, scrypt password hash, journal and revision. A conditional write prevents conflicting updates across tabs.
+- `dayleaf_sessions` holds hashes of random session tokens. Browser cookies are HTTP-only and secure in production. Sign-out revokes the active session. Sessions expire after seven days.
+- `dayleaf_limits` stores expiring counters to limit repeated authentication attempts and coach calls.
 
-Future work includes dietitian-reviewed recipes, evaluation against real meal photos, an optional language model with explicit data controls, independent household logins, and guided exercise courses. For a public demonstration, keep the personal journal private and use a separate deployment with synthetic records.
+The original private Sites deployment uses its own sign-in and D1 storage. Vercel and Sites are independent. Future work includes passkey support, independent household logins and reviewed regional recipes.

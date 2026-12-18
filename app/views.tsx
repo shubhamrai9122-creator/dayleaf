@@ -31,7 +31,7 @@ import {
   fmt,
 } from "./model"
 import { answer, journalSummary, isClinical } from "./coach"
-import { isDemo } from "./journal"
+import { webAccounts } from "./journal"
 import { WeekBars, Scene, use3D, type BarLayout } from "./three"
 
 // Minimal shape of the browser's speech recognition API, which TypeScript's DOM types omit.
@@ -63,6 +63,8 @@ export function Coach({
   const [confirm, setConfirm] = useState(false),
     [warning, setWarning] = useState("")
   const [thinking, setThinking] = useState("")
+  const [useGemini, setUseGemini] = useState(false)
+  const activeRequest = useRef<AbortController | null>(null)
   const messages = useRef<HTMLDivElement>(null)
   const mic = useRef<Recognition | null>(null)
   const hi = p.hindi
@@ -72,6 +74,7 @@ export function Coach({
   }, [p.chat, thinking])
   useEffect(
     () => () => {
+      activeRequest.current?.abort()
       mic.current?.abort()
       window.speechSynthesis?.cancel()
     },
@@ -84,20 +87,27 @@ export function Coach({
     setWarning("")
     setConfirm(false)
     let a = ""
-    // The public demo asks Gemini through a server function; anything clinical, and
+    // The user can opt into sending a summary to Gemini. Clinical questions and
     // any failure, falls back to Mira's local guided replies.
-    if (isDemo && !isClinical(q)) {
+    if (webAccounts && useGemini && !isClinical(q)) {
+      const abort = new AbortController()
+      activeRequest.current = abort
       setThinking(q)
       try {
         const r = await fetch("/api/coach", {
+          signal: abort.signal,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ question: q, context: journalSummary(p, today), hindi: hi }),
         })
         const res = (await r.json().catch(() => ({}))) as { answer?: string; error?: string }
         if (r.ok && res.answer) a = res.answer
-        else if (r.status === 429) setWarning(res.error || "Too many questions. Using quick replies for now.")
+        else if (r.status === 429)
+          setWarning(res.error || "Too many questions. Using quick replies for now.")
       } catch {}
+      if (abort.signal.aborted) return
+      activeRequest.current = null
+      if (!a) setWarning((old) => old || "Gemini is unavailable. Mira used a local reply.")
       setThinking("")
     }
     save({ chat: [...p.chat.slice(-49), { q, a: a || answer(p, today, q), date: today }] })
@@ -156,16 +166,25 @@ export function Coach({
         </div>
         <div className="line">
           <div className="segments">
-            <button onClick={() => save({ hindi: false })} className={!hi ? "selected" : ""}>
+            <button
+              disabled={!!thinking}
+              onClick={() => save({ hindi: false })}
+              className={!hi ? "selected" : ""}
+            >
               EN
             </button>
-            <button onClick={() => save({ hindi: true })} className={hi ? "selected" : ""}>
+            <button
+              disabled={!!thinking}
+              onClick={() => save({ hindi: true })}
+              className={hi ? "selected" : ""}
+            >
               हिंदी
             </button>
           </div>
           {!!p.chat.length && (
             <button
               className="icon quiet"
+              disabled={!!thinking}
               aria-label="Clear chat"
               onClick={() => setConfirm(!confirm)}
             >
@@ -259,11 +278,22 @@ export function Coach({
             <Send />
           </button>
         </form>
+        {webAccounts && (
+          <label className="coachChoice">
+            <input
+              type="checkbox"
+              disabled={!!thinking}
+              checked={useGemini}
+              onChange={(e) => setUseGemini(e.target.checked)}
+            />
+            Use Gemini and share my question and journal summary with Google
+          </label>
+        )}
         <small>
-          {isDemo
-            ? "Answers come from Google Gemini, which receives your question and a summary of this journal. Medical questions get a fixed safety reply. Your last 50 exchanges stay in this browser."
-            : "Local topic matching and guided replies for general wellness. Your last 50 exchanges are saved."}{" "}
-          Voice uses your browser’s speech services.
+          {useGemini
+            ? "Clinical questions use guided local replies."
+            : "Mira is using local guided replies."}{" "}
+          The last 50 exchanges are saved. Voice uses your browser’s speech services.
         </small>
       </div>
     </section>
@@ -545,7 +575,9 @@ export function Progress({
     if (!el || !three.enabled) return
     const measure = () => {
       const box = el.getBoundingClientRect()
-      const tracks = [...el.querySelectorAll<HTMLElement>(".track")].map((t) => t.getBoundingClientRect())
+      const tracks = [...el.querySelectorAll<HTMLElement>(".track")].map((t) =>
+        t.getBoundingClientRect(),
+      )
       if (!tracks.length || !box.width) return
       setLayout({
         centers: tracks.map((t) => t.left + t.width / 2 - box.left - box.width / 2),
@@ -645,7 +677,9 @@ export function Progress({
           </button>
         </div>
         <div className="line between wrap rowline">
-          <p>{day.done.length} {day.done.length === 1 ? "habit" : "habits"} completed</p>
+          <p>
+            {day.done.length} {day.done.length === 1 ? "habit" : "habits"} completed
+          </p>
           <button className="subtle" onClick={edit}>
             Water & activity
           </button>

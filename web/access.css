@@ -1,0 +1,174 @@
+.coachChoice {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--deep);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.coachChoice input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--green);
+  margin: 0;
+}
+@media (max-width: 620px) {
+  .coachChoice,
+  .compose small {
+    font-size: 0.785rem;
+  }
+  .coach {
+    min-height: 560px;
+  }
+}
+.access {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: #f2f7f3;
+  padding: 32px 20px;
+}
+.accessBox {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 1050px);
+  min-height: 640px;
+  background: #fff;
+  border: 1px solid #dfe9e3;
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 20px 55px #163f2a0d;
+}
+.accessArt {
+  background:
+    linear-gradient(to bottom, #d7f4e6 0%, #d7f4e6 35%, #d7f4e640 56%, transparent 66%),
+    url(/hills.jpg) 80% bottom / auto 69% no-repeat,
+    #d7f4e6;
+  padding: 11% 10%;
+}
+.accessArt .brand {
+  font-size: 1.75rem;
+}
+.intro {
+  margin-top: 50px;
+}
+.intro h2 {
+  font-size: clamp(2.35rem, 4.6vw, 3.55rem);
+  letter-spacing: -0.047em;
+  color: #104934;
+  line-height: 1.02;
+}
+.intro p {
+  font-size: 1.075rem;
+  max-width: 310px;
+  margin-top: 14px;
+  color: #28533f;
+}
+.accessPanel {
+  display: flex;
+  flex-direction: column;
+  padding: 44px clamp(32px, 5vw, 68px);
+  justify-content: center;
+  min-width: 0;
+}
+.accessPanel h1 {
+  font-size: 2.08rem;
+  margin: 35px 0 6px;
+}
+.accessPanel form {
+  gap: 17px;
+  margin-top: 25px;
+}
+.accessPanel .segments button {
+  font-size: 0.95rem;
+  min-height: 40px;
+}
+.accessPanel .primary {
+  margin-top: 5px;
+  min-height: 49px;
+}
+.accessField {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: #698077;
+}
+.accessField > svg {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  pointer-events: none;
+}
+.accessField input {
+  padding: 13px 44px 13px 42px;
+  color: var(--ink);
+}
+.accessField .icon {
+  position: absolute;
+  right: 7px;
+}
+.accessPanel label {
+  font-size: 0.94rem;
+}
+.accessPanel label input {
+  font-size: 1rem;
+}
+.accessPanel .danger {
+  font-size: 0.92rem;
+}
+.spinner {
+  animation: spin 1.3s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (max-width: 800px) {
+  .access {
+    padding: 18px 13px;
+  }
+  .accessBox {
+    grid-template-columns: 1fr;
+    max-width: 475px;
+    min-height: auto;
+    border-radius: 23px;
+  }
+  .accessArt {
+    padding: 18px 24px;
+    height: 158px;
+    background:
+      linear-gradient(110deg, #d7f4e6e6, transparent 62%),
+      url(/hills.jpg) 72% center/cover;
+  }
+  .accessArt .intro {
+    display: none;
+  }
+  .accessArt .brand {
+    font-size: 1.45rem;
+  }
+  .accessPanel {
+    padding: 24px 26px 27px;
+  }
+  .accessPanel h1 {
+    font-size: 1.8rem;
+    margin-top: 22px;
+  }
+  .accessPanel form {
+    gap: 14px;
+    margin-top: 20px;
+  }
+}
+@media (max-width: 410px) {
+  .accessPanel {
+    padding: 20px;
+  }
+  .accessArt {
+    height: 123px;
+  }
+  .accessPanel .segments button {
+    font-size: 0.855rem;
+  }
+}

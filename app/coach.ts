@@ -425,7 +425,7 @@ export function journalSummary(p: Profile, today: string) {
     return `${offset(today, -n)}: ${fmt(totals(day).kcal)} kcal, ${fmt(totals(day).protein)} g protein, ${fmt(day.water)} ml water, ${fmt(day.activity)} min activity`
   })
   return [
-    `Name: ${p.name || "not given"}. Focus: ${p.goal}. Food preference: ${p.diet}.`,
+    `Focus: ${p.goal}. Food preference: ${p.diet}.`,
     `In the kitchen: ${p.pantry || "not given"}. Avoid: ${p.avoid || "nothing listed"}.`,
     `Today (${today}), time slot now: ${slots[currentSlot()]}.`,
     `Totals vs targets: ${fmt(t.kcal)}/${fmt(g.kcal)} kcal, ${fmt(t.protein)}/${fmt(g.protein)} g protein, ${fmt(t.water)}/${fmt(g.water)} ml water, ${fmt(t.activity)}/${fmt(g.activity)} min activity.`,

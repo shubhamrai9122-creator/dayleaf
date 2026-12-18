@@ -54,7 +54,8 @@ import { Breathing, Modal, MealList, DishInfo, Library, MealForm } from "./ui"
 import { Coach, Preferences, Profiles, CheckIn, Progress, exportProfile } from "./views"
 import { HeroScene, Scene, use3D, use3DSetting } from "./three"
 import { useTilt } from "./tilt"
-import { isDemo, loadJournal, saveJournal, resetDemo } from "./journal"
+import { authenticate, loadJournal, saveJournal, SignInRequired, webAccounts } from "./journal"
+import Access, { DeleteAccount } from "./access"
 
 type Tab = "Today" | "Meal plan" | "Coach" | "Progress"
 const tabs = [
@@ -80,7 +81,7 @@ type Pop = { kind: Overlay; slot?: number; food?: Food; entry?: Meal }
 const metricIcons = { kcal: Flame, protein: Beef, water: Droplet, activity: Footprints }
 const habitIcons = { stretch: PersonStanding, walk: Footprints, calm: Wind, bed: Moon }
 const statusNames = {
-  saved: isDemo ? "Saved in this browser" : "Saved privately",
+  saved: "Saved privately",
   saving: "Saving…",
   error: "Unsaved changes",
 }
@@ -90,6 +91,10 @@ export default function Home() {
   const [data, setData] = useState<Account | null>(null)
   const [error, setError] = useState("")
   const [status, setStatus] = useState<keyof typeof statusNames>("saved")
+  const [signedOut, setSignedOut] = useState(false)
+  const [username, setUsername] = useState("")
+  const [leaving, setLeaving] = useState(false)
+  const journalId = useRef<string | undefined>(undefined)
   const revision = useRef(0),
     pending = useRef<Account | null>(null),
     saving = useRef(false)
@@ -126,19 +131,35 @@ export default function Home() {
     }
     window.addEventListener("beforeunload", warn)
     const abort = new AbortController()
+    const channel =
+      webAccounts && typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel("dayleaf-access")
+        : null
+    if (channel) channel.onmessage = () => window.location.reload()
+    function restored(e: PageTransitionEvent) {
+      if (e.persisted) window.location.reload()
+    }
+    window.addEventListener("pageshow", restored)
     loadJournal(abort.signal)
       .then((res) => {
+        if (abort.signal.aborted) return
         revision.current = res.revision
+        journalId.current = res.journalId
+        setUsername(res.username || "")
         const initial = newProfile(res.firstName || "")
         setData(res.account || { profiles: [initial], selected: initial.id })
       })
       .catch((e) => {
-        if (!abort.signal.aborted) setError(e.message)
+        if (abort.signal.aborted) return
+        if (e instanceof SignInRequired) setSignedOut(true)
+        else setError(e.message)
       })
     return () => {
       clearInterval(tick)
       clearTimeout(timer.current)
       window.removeEventListener("beforeunload", warn)
+      channel?.close()
+      window.removeEventListener("pageshow", restored)
       abort.abort()
     }
   }, [])
@@ -150,7 +171,7 @@ export default function Home() {
     try {
       while (pending.current) {
         const snapshot: Account = pending.current
-        revision.current = await saveJournal(snapshot, revision.current)
+        revision.current = await saveJournal(snapshot, revision.current, journalId.current)
         if (snapshot === pending.current) pending.current = null
       }
       setStatus("saved")
@@ -171,6 +192,18 @@ export default function Home() {
     setToast(t)
     timer.current = setTimeout(() => setToast(""), 2400)
   }
+  async function signOut() {
+    if (saving.current || pending.current || leaving) return
+    setLeaving(true)
+    try {
+      await authenticate("logout")
+    } catch (e) {
+      setLeaving(false)
+      setPop(null)
+      setError(e instanceof Error ? e.message : "Sign out failed.")
+    }
+  }
+  if (signedOut) return <Access />
   if (!data || !today)
     return (
       <main className="loading">
@@ -280,16 +313,6 @@ export default function Home() {
         </div>
       </header>
       <main className="shell" key={p.id}>
-        {isDemo && (
-          <div className="demoNote line wrap" role="note">
-            <span>
-              <b>Demo</b> · Sample data, saved only in this browser. Nothing is sent to a server.
-            </span>
-            <button className="subtle" onClick={resetDemo}>
-              Reset demo
-            </button>
-          </div>
-        )}
         {error && (
           <div className="warn line wrap" role="alert">
             <CircleAlert />
@@ -568,12 +591,34 @@ export default function Home() {
       {pop && kind && (
         <Modal key={kind} title={labels[kind]} onClose={close}>
           {kind === "profiles" && (
-            <Profiles
-              account={data}
-              choose={select}
-              edit={() => show("prefs")}
-              add={() => show("new")}
-            />
+            <>
+              <Profiles
+                account={data}
+                choose={select}
+                edit={() => show("prefs")}
+                add={() => show("new")}
+              />
+              {webAccounts && (
+                <div className="accountEnd line between">
+                  <small>
+                    Signed in as <strong>{username}</strong>
+                  </small>
+                  <button
+                    className="secondary"
+                    onClick={() => void signOut()}
+                    disabled={leaving || status !== "saved"}
+                  >
+                    {leaving ? "Signing out…" : "Sign out"}
+                  </button>
+                </div>
+              )}
+              {webAccounts && status !== "saved" && (
+                <small>Finish saving before signing out.</small>
+              )}
+              {webAccounts && (
+                <DeleteAccount username={username} disabled={status !== "saved" || leaving} />
+              )}
+            </>
           )}
           {(kind === "prefs" || kind === "new") && (
             <Preferences

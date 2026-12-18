@@ -6,6 +6,9 @@ node_modules
 .next
 dist
 dist-demo
+dist-web
+.git
+*.tsbuildinfo
 .env*
 .dev.vars*
 *.pem

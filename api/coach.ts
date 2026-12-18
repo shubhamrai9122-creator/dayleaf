@@ -1,3 +1,4 @@
+import { sessionUser, trusted, unavailable, withinLimit, database } from "../server/mongo.js"
 // Vercel Function: answers Mira's questions with Gemini.
 //
 // The Gemini key lives only on the server, as the GEMINI_API_KEY environment
@@ -14,21 +15,6 @@ const RETRYABLE = new Set([429, 500, 503])
 
 const MAX_QUESTION = 500
 const MAX_CONTEXT = 6000
-const WINDOW_MS = 60_000
-const PER_WINDOW = 8
-
-// Best-effort limit per address. Function instances are short-lived, so this
-// only slows bursts; set a quota on the key in Google AI Studio as the real cap.
-const hits = new Map<string, number[]>()
-function limited(ip: string) {
-  const now = Date.now()
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
-  recent.push(now)
-  hits.set(ip, recent)
-  if (hits.size > 5000) hits.clear()
-  return recent.length > PER_WINDOW
-}
-
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } })
 
@@ -42,27 +28,26 @@ const SYSTEM = `You are Mira, the friendly wellness coach inside Dayleaf, a jour
 
 export async function POST(request: Request) {
   const key = process.env.GEMINI_API_KEY
-  if (!key) return json({ error: "Gemini is not configured." }, 503)
 
-  // Only the Dayleaf page itself may call this function.
-  const origin = request.headers.get("origin")
-  let sameOrigin = !origin
+  if (!trusted(request)) return json({ error: "Invalid request." }, 403)
   try {
-    sameOrigin ||= new URL(origin!).host === request.headers.get("host")
-  } catch {}
-  if (!sameOrigin) return json({ error: "Invalid request." }, 403)
-
-  const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown"
-  if (limited(ip)) return json({ error: "Too many questions. Try again in a minute." }, 429)
-
+    const member = await sessionUser(request)
+    if (!member) return json({ error: "Please sign in." }, 401)
+    if (!key) return json({ error: "Gemini is not configured." }, 503)
+    if (!(await withinLimit(await database(), "coach", member.toHexString(), 8, 60)))
+      return json({ error: "Too many questions. Try again in a minute." }, 429)
+  } catch (e) {
+    return unavailable(e)
+  }
   let body: { question?: unknown; context?: unknown; hindi?: unknown }
   try {
     body = await request.json()
   } catch {
     return json({ error: "Invalid request." }, 400)
   }
-  const question = typeof body.question === "string" ? body.question.trim().slice(0, MAX_QUESTION) : ""
-  const context = typeof body.context === "string" ? body.context.slice(0, MAX_CONTEXT) : ""
+  const question =
+    typeof body?.question === "string" ? body.question.trim().slice(0, MAX_QUESTION) : ""
+  const context = typeof body?.context === "string" ? body.context.slice(0, MAX_CONTEXT) : ""
   if (!question) return json({ error: "Ask a question." }, 400)
 
   const prompt = `Journal summary:\n${context}\n\nPreferred language: ${body.hindi ? "Hindi" : "English"}\n\nQuestion: ${question}`
@@ -71,7 +56,11 @@ export async function POST(request: Request) {
     systemInstruction: { parts: [{ text: SYSTEM }] },
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     // Short coaching replies need little reasoning; low thinking keeps them quick.
-    generationConfig: { temperature: 0.6, maxOutputTokens: 1024, thinkingConfig: { thinkingLevel: "low" } },
+    generationConfig: {
+      temperature: 0.6,
+      maxOutputTokens: 1024,
+      thinkingConfig: { thinkingLevel: "low" },
+    },
   })
   const deadline = Date.now() + 15_000
   // Alternate models so a busy or slow one hands over quickly.
@@ -88,11 +77,11 @@ export async function POST(request: Request) {
         signal: AbortSignal.timeout(Math.min(7_000, left)),
       })
     } catch (e) {
-      console.error("Gemini request failed", model, e instanceof Error ? e.name : e)
+      console.error("Gemini request failed", model, e instanceof Error ? e.name : "Unknown")
       continue
     }
     if (!response.ok) {
-      console.error("Gemini error", model, response.status, (await response.text()).slice(0, 300))
+      console.error("Gemini error", model, response.status)
       if (!RETRYABLE.has(response.status)) continue
       if (i % MODELS.length === MODELS.length - 1) await new Promise((r) => setTimeout(r, 600))
       continue
