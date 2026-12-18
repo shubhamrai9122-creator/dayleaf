@@ -1,53 +1,133 @@
 # Dayleaf
 
-[Open Dayleaf on Vercel](https://dayleaf-alpha.vercel.app) · [Original private app](https://dayleaf-personal-7x4.lovablecaramel128.chatgpt.site)
+**A wellness journal for Indian home cooks: a weekly meal plan, food and habit tracking, 3D scenes and an AI coach that answers in English or Hindi.**
+
+[**Live app**](https://dayleaf-alpha.vercel.app) · [Source code](https://github.com/shubhamrai9122-creator/dayleaf) · Demo video: _link to be added_
 
 ![Dayleaf landscape](./public/hills.jpg)
 
-Dayleaf is a personal wellness journal for adults who cook Indian meals at home. Picking a dinner that uses what is in the kitchen, recording a portion and seeing what has already been eaten can take three separate tools. Here the weekly plan and the coach read the same journal.
+Built for **Assignment 8: AI-Powered Startup Replication Challenge**: research a recently funded startup, then build and deploy an original product inspired by it, with a meaningful AI feature.
 
-## Using Dayleaf
+| Requirement | Where it is met |
+| --- | --- |
+| Startup funded in the last 6 months | SuperLiving, $7M Series A, 25 June 2026 ([research](#research-superliving)) |
+| Problem, audience and business model | [Research](#research-superliving) and [what Dayleaf does differently](#what-dayleaf-does-differently) |
+| Related open-source technology | [Open-source ecosystem](#open-source-ecosystem) |
+| Original working product | Own name, artwork, code and features; no SuperLiving assets, APIs or data |
+| Meaningful AI feature | [AI features](#ai-features): Gemini coach on the user's own journal, local intent retrieval, photo-based dish suggestions |
+| Deployed publicly | https://dayleaf-alpha.vercel.app (Vercel + MongoDB) |
+| Source code on GitHub | This repository |
+| YouTube video | _link to be added_ |
 
-On [Vercel](https://dayleaf-alpha.vercel.app), select **Create account** the first time you visit. Save your username and passphrase securely. Other devices can open your journal with the same sign-in. A new journal starts with empty logs, editable targets and suggested meals.
+## The problem
 
-1. Open **Preferences** with the gear. Choose your diet and focus. Try adding “rice, chickpeas, spinach” to the pantry. Adjust the example targets to suit your situation.
-2. In **Meal plan**, choose a day, open a recipe or use the swap control to select another dish for that day. Heart a favourite to influence upcoming plans.
-3. In **Today**, use **Log meal** to select a dish, add a custom entry or try a photo. Confirm the portion and nutrient estimates. The plus controls also record water and activity. Tap an amount to review or correct it.
-4. Check off habits, start a mindful minute and record mood, sleep and weight. Add personal routines through the pencil button.
-5. Ask **Coach** “How am I doing today?”, “What’s for dinner?” or “आज कितना पानी पिया?” Then open **Progress** and pick a day to edit past entries.
-6. The profile menu switches between up to eight profiles and exports the current profile as JSON. All profiles belong to the same account and are visible to its owner.
+Adults who cook Indian meals at home juggle three things: deciding what to cook with what is in the kitchen, recording what they actually ate, and getting advice that fits their own day. These usually live in three separate places: a recipe app, a calorie tracker that knows few Indian dishes, and generic advice that ignores both. Most trackers are also English-only.
+
+**Who it is for:** adults in Indian households who cook at home, want simple targets for calories, protein, water and activity, and are comfortable in English or Hindi. It is for general wellness, not medical care.
+
+## Research: SuperLiving
+
+[SuperLiving](https://superliving.ai/) offers coaching, food logging and wellness plans for Indian households. It announced a **$7 million Series A led by Lightspeed on 25 June 2026**, according to [Business Standard](https://www.business-standard.com/companies/start-ups/health-tech-start-up-superliving-raises-7-million-led-by-lightspeed-126062500957_1.html).
+
+- **Problem it targets:** everyday health habits and diet for Indian families, where generic Western nutrition apps fit poorly.
+- **Audience:** Indian households seeking guided wellness and coaching.
+- **Business model:** according to its [pricing explanation](https://superlivingapp.com/blog/is-superliving-app-real-or-fake/), a free starting experience, then a subscription, plus one-time paid courses.
+
+## What Dayleaf does differently
+
+Dayleaf is an independent implementation, not a copy. It shares no code, assets, APIs or data with SuperLiving. Its own choices:
+
+- **One journal for everything.** The weekly meal plan, the food log, habits and the coach all read the same journal, so a suggestion can account for what was already eaten today.
+- **Editable everything.** Meals, portions, nutrition estimates and targets can all be corrected by the user.
+- **Bilingual coach.** Mira answers in English or Hindi, by typing or voice.
+- **Private by default.** Photo matching runs in the browser, and sending anything to Gemini is opt-in.
+- **3D interface** that reflects progress instead of only decorating it.
+
+**Possible business model:** free journal, planner and local coach; a paid tier for the Gemini coach, reviewed regional recipe packs and guided courses. This follows SuperLiving's free-to-subscription path while keeping the core journal free.
+
+## Features
+
+1. **Today:** greeting, calorie, protein, water and activity cards, today's four meals, daily habits, a one-minute breathing exercise and a mood, sleep and weight check-in.
+2. **Meal plan:** a seven-day menu ranked for the user's diet, pantry, favourites and recent meals. Swap any meal or open a recipe.
+3. **Log meal:** pick a planned dish, search the catalogue, enter a custom meal or suggest a dish from a photo. Confirm portion and nutrition before saving.
+4. **Coach (Mira):** ask “How am I doing today?”, “What’s for dinner?” or “आज कितना पानी पिया?”
+5. **Progress:** last seven days of any metric, and an editable journal for any past day.
+6. **Accounts:** sign up with a username and passphrase, use the same journal on other devices, keep up to eight profiles, export a profile as JSON, or delete the account.
+
+### Using it
+
+On the [live app](https://dayleaf-alpha.vercel.app), select **Create account**. Use a username, first name and a passphrase of at least 15 characters. Store the passphrase safely: there is no email recovery. Then:
+
+1. Open **Preferences** with the gear. Choose a diet and focus, try adding “rice, chickpeas, spinach” to the pantry, and adjust the example targets.
+2. In **Meal plan**, pick a day, open a recipe or swap a dish. Heart favourites to influence later plans.
+3. In **Today**, use **Log meal** and watch the matching katori on the 3D thali fill. The plus buttons record water and activity.
+4. Tick habits, start the mindful minute and save a check-in.
+5. Ask **Coach** a question, then open **Progress** and select a day.
+
+## AI features
+
+- **Gemini coach** (`api/coach.ts`, `app/coach.ts`). After the user opts in, Mira sends the question and a compact plain-text summary of that user's journal (today's totals against targets, the planned menu, habits, check-in, the past week and recent chat) to Google Gemini through a server-side Vercel Function. Answers therefore refer to the user's real day, in English or Hindi. The API key stays on the server. Questions about symptoms, treatments or medical diets never leave the browser and get a fixed safety reply. If Gemini is busy or unavailable, Mira answers locally instead.
+- **Local intent retrieval** (`app/coach.ts`). Without Gemini, Mira encodes questions as word and character-trigram vectors weighted by inverse document frequency, finds the closest topic by cosine similarity, and fills English or Hindi templates with profile, plan, chat and journal data.
+- **Meal ranking** (`app/model.ts`). Dishes are filtered by diet and ingredients to avoid, then scored using pantry matches, focus (for example protein), favourites and recent meals, with daily rotation. Explicit swaps take priority.
+- **Photo suggestions** (`app/coach.ts`). A centre-weighted colour histogram of the photo is compared with 20 illustrated dish references by nearest-neighbour search, entirely in the browser. It suggests dishes; the user confirms the dish and portion.
 
 ## 3D scenes
 
-Dayleaf draws three small scenes with [three.js](https://threejs.org) through React Three Fiber and drei. They react to the journal rather than just decorating it.
+Built with [three.js](https://threejs.org) through React Three Fiber and drei. They react to the journal.
 
-- **Today hero** (`app/three/HeroScene.tsx`): low-poly hills, drifting leaves and a brass thali. Each of the four katoris fills as breakfast, lunch, snack or dinner is logged. Sparkles grow with completed habits. The view follows the pointer, and clicking the plate opens **Log meal**.
-- **Mindful minute** (`app/three/BreathOrb.tsx`): a soft orb that swells for four seconds and settles for four, in step with the timer.
-- **Progress** (`app/three/WeekBars.tsx`): the seven-day chart becomes glass columns. An orthographic camera keeps one world unit equal to one CSS pixel, so each bar sits exactly over its day button. Selecting a bar opens that day's journal.
-- **Metric cards** lean toward the pointer with CSS 3D transforms (`app/tilt.ts`).
+- **Today hero** (`app/three/HeroScene.tsx`): low-poly hills, drifting leaves and a brass thali. Each of the four katoris fills as breakfast, lunch, snack or dinner is logged, and sparkles grow with completed habits. The view follows the pointer, and clicking the plate opens **Log meal**.
+- **Mindful minute** (`app/three/BreathOrb.tsx`): an orb that swells for four seconds and settles for four, in step with the timer.
+- **Progress** (`app/three/WeekBars.tsx`): glass 3D columns. An orthographic camera keeps one world unit equal to one CSS pixel, so each bar sits exactly over its day button.
+- **Metric cards** tilt toward the pointer with CSS 3D transforms (`app/tilt.ts`).
 
-The scenes are loaded on demand, so three.js stays out of the first download. Lighting is built on the device from light panels, so no HDR files are fetched. Without WebGL, or if a scene fails, the flat design shows instead. With reduced motion requested, scenes render still. **3D scenes on/off** in the footer saves the choice on that device.
+three.js loads only when a scene is shown. Lighting is generated on the device, so no HDR files are downloaded. Without WebGL, or if a scene fails, the flat design appears instead; with reduced motion requested, scenes stay still. **3D scenes on/off** in the footer saves the choice on that device.
 
-## Inspiration and research
+## Architecture
 
-[SuperLiving](https://superliving.ai/) focuses on coaching, food logging and wellness plans for Indian households. It announced a **$7 million Series A led by Lightspeed on 25 June 2026** according to [Business Standard](https://www.business-standard.com/companies/start-ups/health-tech-start-up-superliving-raises-7-million-led-by-lightspeed-126062500957_1.html). Its [pricing explanation](https://superlivingapp.com/blog/is-superliving-app-real-or-fake/) describes a free starting experience, a subscription and one-time courses.
+```mermaid
+flowchart LR
+  B["Browser: React 19 dashboard + three.js scenes (web/)"] -->|"sign-in, journal reads and writes"| J["Vercel Function api/journal.ts"]
+  B -->|"question + journal summary (opt-in)"| C["Vercel Function api/coach.ts"]
+  J --> M[("MongoDB: members, sessions, limits")]
+  C --> G["Google Gemini API"]
+```
 
-Dayleaf is an independent implementation with original artwork and code. Its emphasis is on editable meals and private on-device matching. It does not connect to SuperLiving accounts or use their private APIs, assets or data. [Open Food Facts for mobile](https://github.com/openfoodfacts/smooth-app) is a related open-source project for looking up food products, distributed under Apache-2.0. Its code was not incorporated. The included [DM Sans font](https://github.com/google/fonts/tree/main/ofl/dmsans) is distributed under the [SIL Open Font License](public/DM-Sans-OFL.txt).
+- **Frontend:** React 19 and TypeScript, built with Vite from `web/` into `dist-web`. The dashboard and 3D scenes live in `app/`.
+- **Server:** Vercel Functions in `api/`, with database code in `server/mongo.ts`. Requests are validated with Zod.
+- **Storage:** MongoDB.
+  - `dayleaf_members` holds a unique username, random salt, scrypt passphrase hash, journal and revision. A conditional write stops two tabs from overwriting each other.
+  - `dayleaf_sessions` holds hashes of random session tokens. Cookies are HTTP-only and secure in production. Sessions expire after seven days, and signing out revokes them.
+  - `dayleaf_limits` holds expiring counters that limit repeated sign-in attempts and coach calls.
+- **Secrets:** `MONGODB_URI` and `GEMINI_API_KEY` are server-only Vercel environment variables. Nothing secret is bundled into the browser or committed to Git.
 
-## Intelligence and limits
+## Built with AI tools
 
-- **Meal ranking** in `app/model.ts` filters dishes by diet and ingredient text, rotates the daily menu and scores foods using pantry matches, preferences, favourites and recent meals. Explicit swaps take priority. Four example dishes do not constitute a prescribed daily diet.
-- **Mira** in `app/coach.ts` uses local word and character trigram vectors, inverse document frequency and cosine similarity to identify common topics. It retrieves profile, plan, chat and journal context to fill English or Hindi response templates. On Vercel the signed-in user can also opt in to Gemini for a conversation. This shares the question and a journal summary with Google. The summary can include meal, sleep, mood, activity, weight and recent chat details. The local assistant remains available without a key. Recipe steps are in English. Browser voice support varies and the browser may process speech remotely.
-- **Photo suggestions** use a centre-weighted colour histogram and nearest-neighbour search over 20 illustrated menu references. The browser alone processes the image. It proposes similar colours and cannot infer quantities, hidden ingredients or nutrients from pixels. Select or correct the dish and serving before saving. Lighting and mixed plates can yield poor matches.
-- **Limits** include editable illustrative nutrition estimates, approximate ingredient filters, and a maximum of 50 saved exchanges per profile. Check actual food labels for allergens. Use a qualified clinician for individual health guidance. Background reading includes [ICMR-NIN Dietary Guidelines for Indians](https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI07052024P.pdf), [WHO healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) and [NHS breathing exercises](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/). The example catalogue is not a verified nutrient database.
+As the assignment allows, AI tools helped write and debug the code. ChatGPT's Sites builder produced the first version. Claude Code added the 3D scenes, the Vercel deployment and the Gemini coach, and helped debug them. Google Gemini powers the coach at runtime. All features were reviewed, customised and tested in the browser.
 
-## Development for the original private Sites app
+## Open-source ecosystem
 
-For the production app, see [Vercel and MongoDB](#vercel-and-mongodb) below.
+- [Open Food Facts for mobile](https://github.com/openfoodfacts/smooth-app) (Apache-2.0) is a related open-source project for looking up food products. It was studied as reference; its code was not incorporated.
+- Dayleaf is built on open-source libraries including [React](https://react.dev), [three.js](https://threejs.org), [React Three Fiber](https://github.com/pmndrs/react-three-fiber) and [drei](https://github.com/pmndrs/drei), [Vite](https://vite.dev), [Zod](https://zod.dev), the [MongoDB Node.js driver](https://github.com/mongodb/node-mongodb-native) and [Lucide](https://lucide.dev) icons.
+- The included [DM Sans font](https://github.com/google/fonts/tree/main/ofl/dmsans) is distributed under the [SIL Open Font License](public/DM-Sans-OFL.txt).
 
-React 19 and TypeScript run with Vinext, with three.js for the 3D scenes, and a Cloudflare Worker. The server-side journal route checks the Sites identity, validates writes using Zod and stores a versioned JSON document per user in Cloudflare D1 with Drizzle. Conditional writes reject conflicting changes from other tabs. The client keeps unsaved changes in the open tab for retry. A save request is limited to 1.5 MB.
+## Run it locally
 
-Use Node.js 22.13 or later and npm. From this directory, run the following commands for a fresh local database.
+Use Node.js 22.13 or later and a development MongoDB database.
+
+```sh
+npm ci
+MONGODB_URI=mongodb://127.0.0.1:27017/dayleaf npm run dev:web
+```
+
+The dev server only listens on loopback. To try the Gemini coach locally, also set `GEMINI_API_KEY`. Run `npx tsc --noEmit` to check types.
+
+### Deploy to Vercel
+
+The project's `vercel.json` runs `npm run build:web` and serves `dist-web`, with the functions in `api/`. In the Vercel project, add `MONGODB_URI` (and optionally `GEMINI_API_KEY` and `MONGODB_DB`) as sensitive environment variables, then deploy with `npx vercel deploy --prod`. Give the database user read, write and index-creation rights on the intended database only.
+
+### Original private Sites app
+
+The first version ran on a private Sites deployment (Cloudflare Worker with D1 storage and Sites sign-in). Its code is still here and is independent of the Vercel app:
 
 ```sh
 npm run install:ci
@@ -56,18 +136,16 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 npm run dev
 ```
 
-Open the local address printed by the dev server. The development sign-in uses a simulated account. Run the SQL migration only once per new local database. Repeat just `npm run dev` for subsequent sessions. Run `npx tsc --noEmit` to check types. Local records are separate from the private deployment.
+Run the SQL migration once per new local database; afterwards `npm run dev` is enough. The development sign-in uses a simulated account.
 
-## Vercel and MongoDB
+## Limits and safety
 
-[Open Dayleaf](https://dayleaf-alpha.vercel.app) and select **Create account**. Use a username, first name and passphrase of at least 15 characters. Store the passphrase securely because there is no email recovery. New users get one empty profile. No previous sample records or private Sites records are imported. Open the profile menu to sign out or permanently delete the account. Deletion requires the current passphrase.
+- Nutrition values are editable illustrative estimates, not a verified nutrient database. Ingredient filters match written ingredients and are not an allergy safeguard; check real food labels.
+- Photo suggestions compare colours only. They cannot see quantities, hidden ingredients or nutrients.
+- Dayleaf is for general adult wellness. For individual health guidance, see a qualified clinician.
+- Each profile keeps its last 50 coach exchanges. Voice input and playback depend on the browser, which may process speech remotely.
+- Background reading: [ICMR-NIN Dietary Guidelines for Indians](https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI07052024P.pdf), [WHO healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet), [NHS breathing exercises](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/).
 
-The Vercel frontend in `web/` uses the shared React dashboard, three.js scenes and the same journal schema. The server functions are in `api/`. The Vercel build uses `npm run build:web` with output in `dist-web`. Run `npm ci` and then `MONGODB_URI=mongodb://127.0.0.1:27017/dayleaf npm run dev:web` for local development with MongoDB. The dev server only listens on loopback. Use a dedicated development database.
+## Future work
 
-Set `MONGODB_URI` as a sensitive server environment variable on Vercel. The driver uses the database in the URI or defaults to `dayleaf`. To override it, set `MONGODB_DB`. Grant the application read/write and index creation privileges only for the intended database. Use `GEMINI_API_KEY` for optional coach responses. Keep all secrets out of the Vite client and Git.
-
-- `dayleaf_members` holds a unique username, random salt, scrypt password hash, journal and revision. A conditional write prevents conflicting updates across tabs.
-- `dayleaf_sessions` holds hashes of random session tokens. Browser cookies are HTTP-only and secure in production. Sign-out revokes the active session. Sessions expire after seven days.
-- `dayleaf_limits` stores expiring counters to limit repeated authentication attempts and coach calls.
-
-The original private Sites deployment uses its own sign-in and D1 storage. Vercel and Sites are independent. Future work includes passkey support, independent household logins and reviewed regional recipes.
+Passkey sign-in, independent household logins, dietitian-reviewed regional recipes, evaluation against real meal photos, and guided exercise courses.
