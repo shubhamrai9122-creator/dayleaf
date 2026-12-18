@@ -4,6 +4,8 @@
 
 [**Live app**](https://dayleaf-alpha.vercel.app) · [Source code](https://github.com/shubhamrai9122-creator/dayleaf) · Demo video: _link to be added_
 
+Built by **Shubham Kumar** · [Portfolio](https://raishubham.tech) · [GitHub](https://github.com/shubhamrai9122-creator)
+
 ![Dayleaf landscape](./public/hills.jpg)
 
 Built for **Assignment 8: AI-Powered Startup Replication Challenge**: research a recently funded startup, then build and deploy an original product inspired by it, with a meaningful AI feature.
