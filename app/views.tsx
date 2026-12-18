@@ -30,7 +30,8 @@ import {
   totals,
   fmt,
 } from "./model"
-import { answer } from "./coach"
+import { answer, journalSummary, isClinical } from "./coach"
+import { isDemo } from "./journal"
 import { WeekBars, Scene, use3D, type BarLayout } from "./three"
 
 // Minimal shape of the browser's speech recognition API, which TypeScript's DOM types omit.
@@ -61,13 +62,14 @@ export function Coach({
     [listening, setListening] = useState(false)
   const [confirm, setConfirm] = useState(false),
     [warning, setWarning] = useState("")
+  const [thinking, setThinking] = useState("")
   const messages = useRef<HTMLDivElement>(null)
   const mic = useRef<Recognition | null>(null)
   const hi = p.hindi
   useEffect(() => {
     const el = messages.current!
     el.scrollTop = el.scrollHeight
-  }, [p.chat])
+  }, [p.chat, thinking])
   useEffect(
     () => () => {
       mic.current?.abort()
@@ -75,13 +77,30 @@ export function Coach({
     },
     [],
   )
-  const ask = (s: string) => {
+  const ask = async (s: string) => {
     const q = s.trim().slice(0, 500)
-    if (!q) return
-    save({ chat: [...p.chat.slice(-49), { q, a: answer(p, today, q), date: today }] })
+    if (!q || thinking) return
     setQuery("")
     setWarning("")
     setConfirm(false)
+    let a = ""
+    // The public demo asks Gemini through a server function; anything clinical, and
+    // any failure, falls back to Mira's local guided replies.
+    if (isDemo && !isClinical(q)) {
+      setThinking(q)
+      try {
+        const r = await fetch("/api/coach", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, context: journalSummary(p, today), hindi: hi }),
+        })
+        const res = (await r.json().catch(() => ({}))) as { answer?: string; error?: string }
+        if (r.ok && res.answer) a = res.answer
+        else if (r.status === 429) setWarning(res.error || "Too many questions. Using quick replies for now.")
+      } catch {}
+      setThinking("")
+    }
+    save({ chat: [...p.chat.slice(-49), { q, a: a || answer(p, today, q), date: today }] })
   }
   function dictate() {
     if (listening) {
@@ -193,11 +212,19 @@ export function Coach({
             </div>
           </div>
         ))}
+        {thinking && (
+          <div>
+            <div className="bubble me">{thinking}</div>
+            <div className="bubble thinking" role="status">
+              {hi ? "मीरा सोच रही है…" : "Mira is thinking…"}
+            </div>
+          </div>
+        )}
       </div>
       <div className="compose stack">
         <div className="line chips">
           {starters.map((q) => (
-            <button key={q} onClick={() => ask(q)}>
+            <button key={q} disabled={!!thinking} onClick={() => void ask(q)}>
               {q}
             </button>
           ))}
@@ -207,7 +234,7 @@ export function Coach({
           className="line composer"
           onSubmit={(e) => {
             e.preventDefault()
-            ask(query)
+            void ask(query)
           }}
         >
           <input
@@ -228,13 +255,15 @@ export function Coach({
           >
             <Mic />
           </button>
-          <button aria-label="Send" className="icon send" disabled={!query.trim()}>
+          <button aria-label="Send" className="icon send" disabled={!query.trim() || !!thinking}>
             <Send />
           </button>
         </form>
         <small>
-          Local topic matching and guided replies for general wellness. Your last 50 exchanges are
-          saved. Voice uses your browser’s speech services.
+          {isDemo
+            ? "Answers come from Google Gemini, which receives your question and a summary of this journal. Medical questions get a fixed safety reply. Your last 50 exchanges stay in this browser."
+            : "Local topic matching and guided replies for general wellness. Your last 50 exchanges are saved."}{" "}
+          Voice uses your browser’s speech services.
         </small>
       </div>
     </section>

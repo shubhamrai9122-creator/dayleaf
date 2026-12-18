@@ -1671,3 +1671,12 @@ select {
   color: #6b4d12;
   font-size: 0.9rem;
 }
+.bubble.thinking {
+  opacity: 0.75;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
