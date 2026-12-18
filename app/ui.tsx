@@ -35,6 +35,7 @@ import {
   stamp,
 } from "./model"
 import { photoMatches } from "./coach"
+import { BreathOrb, Scene, use3D } from "./three"
 
 export function Modal({
   title,
@@ -552,12 +553,25 @@ export function Breathing({ done }: { done: () => void }) {
     }, 200)
     return () => clearInterval(tick)
   }, [playing])
+  const three = use3D()
+  const flat = (
+    <div
+      className={"orb " + (playing ? "playing" : "")}
+      style={{ animationDelay: ((left - 60) % 8) + "s" }}
+    />
+  )
   return (
     <div className="stack spacious centered">
-      <div
-        className={"orb " + (playing ? "playing" : "")}
-        style={{ animationDelay: ((left - 60) % 8) + "s" }}
-      >
+      <div className={"orbWrap" + (three.enabled ? " has3d" : "")}>
+        {three.enabled ? (
+          <div className="orb3d" aria-hidden>
+            <Scene fallback={flat}>
+              <BreathOrb elapsed={60 - left} playing={playing} still={three.still} />
+            </Scene>
+          </div>
+        ) : (
+          flat
+        )}
         <b>{left}s</b>
         <span>
           {!left

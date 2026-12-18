@@ -31,6 +31,22 @@ import {
   fmt,
 } from "./model"
 import { answer } from "./coach"
+import { WeekBars, Scene, use3D, type BarLayout } from "./three"
+
+// Minimal shape of the browser's speech recognition API, which TypeScript's DOM types omit.
+type Recognition = {
+  lang: string
+  start(): void
+  stop(): void
+  abort(): void
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
+  onend: (() => void) | null
+  onerror: (() => void) | null
+}
+type RecognitionWindow = Window & {
+  SpeechRecognition?: new () => Recognition
+  webkitSpeechRecognition?: new () => Recognition
+}
 
 export function Coach({
   p,
@@ -46,7 +62,7 @@ export function Coach({
   const [confirm, setConfirm] = useState(false),
     [warning, setWarning] = useState("")
   const messages = useRef<HTMLDivElement>(null)
-  const mic = useRef<any>(null)
+  const mic = useRef<Recognition | null>(null)
   const hi = p.hindi
   useEffect(() => {
     const el = messages.current!
@@ -72,7 +88,7 @@ export function Coach({
       mic.current?.stop()
       return
     }
-    const w = window as any,
+    const w = window as RecognitionWindow,
       Voice = w.SpeechRecognition || w.webkitSpeechRecognition
     if (!Voice) {
       setWarning("Dictation is unavailable here. Try typing or use your keyboard microphone.")
@@ -81,7 +97,7 @@ export function Coach({
     const rec = new Voice()
     mic.current = rec
     rec.lang = hi ? "hi-IN" : "en-IN"
-    rec.onresult = (ev: any) => setQuery(ev.results[0][0].transcript.slice(0, 500))
+    rec.onresult = (ev) => setQuery(ev.results[0][0].transcript.slice(0, 500))
     rec.onend = () => setListening(false)
     rec.onerror = () => setWarning("Couldn’t hear you. Check microphone access or type below.")
     setListening(true)
@@ -492,6 +508,28 @@ export function Progress({
   const max = Math.max(...values.map((v) => v ?? 0), 1)
   const unit = stat === "weight" ? "kg" : stat === "sleep" ? "h" : units[stat]
   const day = dayFor(p, date)
+  const three = use3D()
+  const [chart, setChart] = useState<HTMLDivElement | null>(null)
+  const [layout, setLayout] = useState<(BarLayout & { top: number }) | null>(null)
+  useEffect(() => {
+    const el = chart
+    if (!el || !three.enabled) return
+    const measure = () => {
+      const box = el.getBoundingClientRect()
+      const tracks = [...el.querySelectorAll<HTMLElement>(".track")].map((t) => t.getBoundingClientRect())
+      if (!tracks.length || !box.width) return
+      setLayout({
+        centers: tracks.map((t) => t.left + t.width / 2 - box.left - box.width / 2),
+        width: Math.min(tracks[0].width * 1.15, 34),
+        height: tracks[0].height,
+        top: tracks[0].top - box.top,
+      })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [chart, three.enabled])
   return (
     <div className="stack spacious">
       <section className="card">
@@ -509,7 +547,25 @@ export function Progress({
             ))}
           </select>
         </div>
-        <div className="chart">
+        <div ref={setChart} className={"chart" + (three.enabled && layout ? " has3d" : "")}>
+          {three.enabled && layout && (
+            <div
+              className="bars3d"
+              aria-hidden
+              style={{ top: layout.top - 24, height: layout.height + 34 }}
+            >
+              <Scene>
+                <WeekBars
+                  layout={{ ...layout, shift: -7 }}
+                  values={values}
+                  selected={week.indexOf(date)}
+                  onSelect={(i) => change(week[i])}
+                  still={three.still}
+                  events={chart}
+                />
+              </Scene>
+            </div>
+          )}
           {week.map((key, i) => (
             <button
               className={date === key ? "highlight" : ""}

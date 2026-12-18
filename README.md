@@ -15,6 +15,17 @@ Dayleaf is a personal wellness journal for adults who cook Indian meals at home.
 5. Ask **Coach** “How am I doing today?”, “What’s for dinner?” or “आज कितना पानी पिया?” Then open **Progress** and pick a day to edit past entries.
 6. The profile menu switches between up to eight profiles and exports the current profile as JSON. All profiles belong to the same account and are visible to its owner.
 
+## 3D scenes
+
+Dayleaf draws three small scenes with [three.js](https://threejs.org) through React Three Fiber and drei. They react to the journal rather than just decorating it.
+
+- **Today hero** (`app/three/HeroScene.tsx`): low-poly hills, drifting leaves and a brass thali. Each of the four katoris fills as breakfast, lunch, snack or dinner is logged. Sparkles grow with completed habits. The view follows the pointer, and clicking the plate opens **Log meal**.
+- **Mindful minute** (`app/three/BreathOrb.tsx`): a soft orb that swells for four seconds and settles for four, in step with the timer.
+- **Progress** (`app/three/WeekBars.tsx`): the seven-day chart becomes glass columns. An orthographic camera keeps one world unit equal to one CSS pixel, so each bar sits exactly over its day button. Selecting a bar opens that day's journal.
+- **Metric cards** lean toward the pointer with CSS 3D transforms (`app/tilt.ts`).
+
+The scenes are loaded on demand, so three.js stays out of the first download. Lighting is built on the device from light panels, so no HDR files are fetched. Without WebGL, or if a scene fails, the flat design shows instead. With reduced motion requested, scenes render still. **3D scenes on/off** in the footer saves the choice on that device.
+
 ## Inspiration and research
 
 [SuperLiving](https://superliving.ai/) focuses on coaching, food logging and wellness plans for Indian households. It announced a **$7 million Series A led by Lightspeed on 25 June 2026** according to [Business Standard](https://www.business-standard.com/companies/start-ups/health-tech-start-up-superliving-raises-7-million-led-by-lightspeed-126062500957_1.html). Its [pricing explanation](https://superlivingapp.com/blog/is-superliving-app-real-or-fake/) describes a free starting experience, a subscription and one-time courses.
@@ -30,7 +41,7 @@ Dayleaf is an independent implementation with original artwork and code. Its emp
 
 ## Development
 
-React 19 and TypeScript run with Vinext and a Cloudflare Worker. The server-side journal route checks the Sites identity, validates writes using Zod and stores a versioned JSON document per user in Cloudflare D1 with Drizzle. Conditional writes reject conflicting changes from other tabs. The client keeps unsaved changes in the open tab for retry. A save request is limited to 1.5 MB.
+React 19 and TypeScript run with Vinext, with three.js for the 3D scenes, and a Cloudflare Worker. The server-side journal route checks the Sites identity, validates writes using Zod and stores a versioned JSON document per user in Cloudflare D1 with Drizzle. Conditional writes reject conflicting changes from other tabs. The client keeps unsaved changes in the open tab for retry. A save request is limited to 1.5 MB.
 
 Use Node.js 22.13 or later and npm. From this directory, run the following commands for a fresh local database.
 
