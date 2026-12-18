@@ -18,6 +18,7 @@ export default defineConfig({
             const mod = await server.ssrLoadModule(
               fileURLToPath(new URL("." + path + ".ts", import.meta.url)),
             )
+            if (req.aborted || res.destroyed) return
             const handler = mod[req.method || "GET"]
             if (!handler || !["GET", "PUT", "POST"].includes(req.method || "")) {
               res.writeHead(405)
@@ -35,7 +36,8 @@ export default defineConfig({
             res.writeHead(response.status, Object.fromEntries(response.headers.entries()))
             res.end(Buffer.from(await response.arrayBuffer()))
           } catch (e) {
-            next(e)
+            // React Strict Mode cancels the first journal fetch in development.
+            if (!req.aborted && !res.destroyed) next(e)
           }
         })
       },

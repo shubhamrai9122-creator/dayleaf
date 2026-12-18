@@ -8,6 +8,8 @@ Dayleaf is a personal wellness journal for adults who cook Indian meals at home.
 
 ## Using Dayleaf
 
+On [Vercel](https://dayleaf-alpha.vercel.app), select **Create account** the first time you visit. Save your username and passphrase securely. Other devices can open your journal with the same sign-in. A new journal starts with empty logs, editable targets and suggested meals.
+
 1. Open **Preferences** with the gear. Choose your diet and focus. Try adding “rice, chickpeas, spinach” to the pantry. Adjust the example targets to suit your situation.
 2. In **Meal plan**, choose a day, open a recipe or use the swap control to select another dish for that day. Heart a favourite to influence upcoming plans.
 3. In **Today**, use **Log meal** to select a dish, add a custom entry or try a photo. Confirm the portion and nutrient estimates. The plus controls also record water and activity. Tap an amount to review or correct it.
@@ -39,7 +41,9 @@ Dayleaf is an independent implementation with original artwork and code. Its emp
 - **Photo suggestions** use a centre-weighted colour histogram and nearest-neighbour search over 20 illustrated menu references. The browser alone processes the image. It proposes similar colours and cannot infer quantities, hidden ingredients or nutrients from pixels. Select or correct the dish and serving before saving. Lighting and mixed plates can yield poor matches.
 - **Limits** include editable illustrative nutrition estimates, approximate ingredient filters, and a maximum of 50 saved exchanges per profile. Check actual food labels for allergens. Use a qualified clinician for individual health guidance. Background reading includes [ICMR-NIN Dietary Guidelines for Indians](https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI07052024P.pdf), [WHO healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) and [NHS breathing exercises](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/). The example catalogue is not a verified nutrient database.
 
-## Development
+## Development for the original private Sites app
+
+For the production app, see [Vercel and MongoDB](#vercel-and-mongodb) below.
 
 React 19 and TypeScript run with Vinext, with three.js for the 3D scenes, and a Cloudflare Worker. The server-side journal route checks the Sites identity, validates writes using Zod and stores a versioned JSON document per user in Cloudflare D1 with Drizzle. Conditional writes reject conflicting changes from other tabs. The client keeps unsaved changes in the open tab for retry. A save request is limited to 1.5 MB.
 
