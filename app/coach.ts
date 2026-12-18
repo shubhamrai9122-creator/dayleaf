@@ -412,3 +412,33 @@ export async function photoMatches(file: File, p: Profile) {
     .slice(0, 3)
     .map((r) => r.f)
 }
+
+/** A compact, plain-text journal summary for the Gemini coach. */
+export function journalSummary(p: Profile, today: string) {
+  const d = dayFor(p, today),
+    t = totals(d),
+    g = p.targets
+  const menu = plan(p, today)
+  const tomorrow = plan(p, offset(today, 1))
+  const week = [1, 2, 3, 4, 5, 6].map((n) => {
+    const day = dayFor(p, offset(today, -n))
+    return `${offset(today, -n)}: ${fmt(totals(day).kcal)} kcal, ${fmt(totals(day).protein)} g protein, ${fmt(day.water)} ml water, ${fmt(day.activity)} min activity`
+  })
+  return [
+    `Name: ${p.name || "not given"}. Focus: ${p.goal}. Food preference: ${p.diet}.`,
+    `In the kitchen: ${p.pantry || "not given"}. Avoid: ${p.avoid || "nothing listed"}.`,
+    `Today (${today}), time slot now: ${slots[currentSlot()]}.`,
+    `Totals vs targets: ${fmt(t.kcal)}/${fmt(g.kcal)} kcal, ${fmt(t.protein)}/${fmt(g.protein)} g protein, ${fmt(t.water)}/${fmt(g.water)} ml water, ${fmt(t.activity)}/${fmt(g.activity)} min activity.`,
+    `Logged today: ${d.meals.map((m) => `${slots[m.slot]} ${m.name} x${m.qty}`).join("; ") || "nothing yet"}.`,
+    `Planned today: ${menu.map((f, i) => `${slots[i]} ${f ? `${f.name} (${f.kcal} kcal, ${f.protein} g protein, ${f.mins} min)` : "none"}`).join("; ")}.`,
+    `Planned tomorrow: ${tomorrow.map((f, i) => `${slots[i]} ${f?.name ?? "none"}`).join("; ")}.`,
+    `Habits done today: ${p.habits.filter((h) => d.done.includes(h.id)).map((h) => h.name).join(", ") || "none"} of ${p.habits.map((h) => h.name).join(", ")}.`,
+    `Check-in: mood ${d.mood ?? "not logged"}, sleep ${d.sleep ?? "?"} h, weight ${d.weight ?? "?"} kg.`,
+    `Past week:\n${week.join("\n")}`,
+    `Other dishes allowed for this person: ${allowed(p).slice(0, 24).map((f) => f.name).join(", ")}.`,
+    `Recent chat:\n${p.chat.slice(-4).map((c) => `Q: ${c.q}\nA: ${c.a.slice(0, 300)}`).join("\n") || "none"}`,
+  ].join("\n")
+}
+
+/** True when the question is clinical, so it gets the fixed safety reply locally. */
+export const isClinical = (q: string) => clinical.test(q)

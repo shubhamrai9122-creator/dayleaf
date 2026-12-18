@@ -61,6 +61,7 @@ Open the local address printed by the dev server. The development sign-in uses a
 - `app/journal.ts` loads and saves the journal: through `/api/journal` in the private app, or through localStorage when built with `VITE_DEMO=1`.
 - `demo/` and `vite.demo.config.ts` build the single-page demo into `dist-demo`. Run `npm run build:demo`, then `npm run preview:demo`.
 - `vercel.json` tells Vercel to run that build and serve `dist-demo`. Deploy with `npx vercel deploy --prod`.
+- **Gemini coach (demo only):** Mira's answers come from Google Gemini through the Vercel Function `api/coach.ts`. The browser sends the question and a plain-text journal summary (`journalSummary` in `app/coach.ts`). The key is read on the server from the `GEMINI_API_KEY` secret (add it with `npx vercel env add GEMINI_API_KEY production`, then redeploy). The function tries `gemini-3.5-flash-lite`, then `gemini-3.8-flash` (override with `GEMINI_MODEL`), retrying busy models for up to 15 seconds. Clinical questions never leave the browser, and any failure falls back to Mira's local replies. A small per-address limit slows bursts; set a quota on the key in Google AI Studio as the real cap.
 
 ## Hosting and future work
 
