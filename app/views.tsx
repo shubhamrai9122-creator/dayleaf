@@ -31,7 +31,7 @@ import {
   fmt,
 } from "./model"
 import { answer, journalSummary, isClinical } from "./coach"
-import { webAccounts } from "./journal"
+import { isDemo, webAccounts } from "./journal"
 import { WeekBars, Scene, use3D, type BarLayout } from "./three"
 
 // Minimal shape of the browser's speech recognition API, which TypeScript's DOM types omit.
@@ -63,7 +63,20 @@ export function Coach({
   const [confirm, setConfirm] = useState(false),
     [warning, setWarning] = useState("")
   const [thinking, setThinking] = useState("")
-  const [useGemini, setUseGemini] = useState(false)
+  // Remember the Gemini choice on this device, so it survives switching tabs.
+  const [useGemini, setUseGeminiState] = useState(() => {
+    try {
+      return localStorage.getItem("dayleaf-gemini") === "1"
+    } catch {
+      return false
+    }
+  })
+  const setUseGemini = (on: boolean) => {
+    setUseGeminiState(on)
+    try {
+      localStorage.setItem("dayleaf-gemini", on ? "1" : "0")
+    } catch {}
+  }
   const activeRequest = useRef<AbortController | null>(null)
   const messages = useRef<HTMLDivElement>(null)
   const mic = useRef<Recognition | null>(null)
@@ -98,7 +111,12 @@ export function Coach({
           signal: abort.signal,
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: q, context: journalSummary(p, today), hindi: hi }),
+          body: JSON.stringify({
+            question: q,
+            context: journalSummary(p, today),
+            hindi: hi,
+            guest: isDemo(),
+          }),
         })
         const res = (await r.json().catch(() => ({}))) as { answer?: string; error?: string }
         if (r.ok && res.answer) a = res.answer
@@ -110,7 +128,12 @@ export function Coach({
       if (!a) setWarning((old) => old || "Gemini is unavailable. Mira used a local reply.")
       setThinking("")
     }
-    save({ chat: [...p.chat.slice(-49), { q, a: a || answer(p, today, q), date: today }] })
+    save({
+      chat: [
+        ...p.chat.slice(-49),
+        { q, a: a || answer(p, today, q), date: today, via: a ? "gemini" : "local" },
+      ],
+    })
   }
   function dictate() {
     if (listening) {
@@ -160,6 +183,7 @@ export function Coach({
             <Sparkles />
           </span>
           <div>
+            <h1 className="srOnly">Coach</h1>
             <h2>Mira</h2>
             <small>Personal wellness coach</small>
           </div>
@@ -228,6 +252,11 @@ export function Coach({
               <button aria-label="Read aloud" className="speak" onClick={() => speak(v.a)}>
                 <Volume2 />
               </button>
+              {v.via && (
+                <span className={"via " + v.via}>
+                  {v.via === "gemini" ? "Answered by Gemini" : "Local reply"}
+                </span>
+              )}
             </div>
           </div>
         ))}
@@ -287,6 +316,9 @@ export function Coach({
               onChange={(e) => setUseGemini(e.target.checked)}
             />
             Use Gemini and share my question and journal summary with Google
+            <span className={"via " + (useGemini ? "gemini" : "local")}>
+              {useGemini ? "Gemini on" : "Local mode"}
+            </span>
           </label>
         )}
         <small>

@@ -1686,3 +1686,51 @@ select {
     opacity: 0.4;
   }
 }
+
+/* Where a coach answer came from, and the Gemini switch */
+.via {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.bubble .via {
+  display: flex;
+  width: fit-content;
+  margin: 8px 0 0;
+}
+.via.gemini {
+  background: #ede7fb;
+  color: #5b3fa8;
+}
+.via.local {
+  background: #e7f2ea;
+  color: #2e6b4f;
+}
+.coachChoice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #d9cdf5;
+  border-radius: 12px;
+  background: #f8f5ff;
+  font-weight: 600;
+}
+.loading h1.loadingName {
+  font-size: 1.36rem;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

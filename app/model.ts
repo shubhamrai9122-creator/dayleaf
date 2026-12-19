@@ -48,7 +48,14 @@ const profileSchema = z.object({
   likes: z.array(z.number()),
   hindi: z.boolean(),
   chat: z
-    .array(z.object({ q: z.string().max(500), a: z.string().max(2400), date: dayKey }))
+    .array(
+      z.object({
+        q: z.string().max(500),
+        a: z.string().max(2400),
+        date: dayKey,
+        via: z.enum(["gemini", "local"]).optional(),
+      }),
+    )
     .max(50),
 })
 export const accountSchema = z.object({

@@ -30,20 +30,30 @@ export async function POST(request: Request) {
   const key = process.env.GEMINI_API_KEY
 
   if (!trusted(request)) return json({ error: "Invalid request." }, 403)
-  try {
-    const member = await sessionUser(request)
-    if (!member) return json({ error: "Please sign in." }, 401)
-    if (!key) return json({ error: "Gemini is not configured." }, 503)
-    if (!(await withinLimit(await database(), "coach", member.toHexString(), 8, 60)))
-      return json({ error: "Too many questions. Try again in a minute." }, 429)
-  } catch (e) {
-    return unavailable(e)
-  }
-  let body: { question?: unknown; context?: unknown; hindi?: unknown }
+  let body: { question?: unknown; context?: unknown; hindi?: unknown; guest?: unknown }
   try {
     body = await request.json()
   } catch {
     return json({ error: "Invalid request." }, 400)
+  }
+  try {
+    if (!key) return json({ error: "Gemini is not configured." }, 503)
+    const db = await database()
+    const member = await sessionUser(request)
+    if (member) {
+      if (!(await withinLimit(db, "coach", member.toHexString(), 8, 60)))
+        return json({ error: "Too many questions. Try again in a minute." }, 429)
+    } else if (body?.guest === true) {
+      // Guest demo: no account, so limit by network address and cap the daily total.
+      const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown"
+      if (
+        !(await withinLimit(db, "coach-guest", ip, 4, 60)) ||
+        !(await withinLimit(db, "coach-guest-day", "all", 300, 86_400))
+      )
+        return json({ error: "The demo coach is busy. Mira will use quick replies." }, 429)
+    } else return json({ error: "Please sign in." }, 401)
+  } catch (e) {
+    return unavailable(e)
   }
   const question =
     typeof body?.question === "string" ? body.question.trim().slice(0, MAX_QUESTION) : ""

@@ -2,11 +2,13 @@
 
 **A wellness journal for Indian home cooks: a weekly meal plan, food and habit tracking, 3D scenes and an AI coach that answers in English or Hindi.**
 
-[**Live app**](https://dayleaf-alpha.vercel.app) · [Source code](https://github.com/shubhamrai9122-creator/dayleaf) · Demo video: _link to be added_
+[**Live app**](https://dayleaf-alpha.vercel.app) · [Source code](https://github.com/shubhamrai9122-creator/dayleaf) · [**Demo video**](https://www.youtube.com/watch?v=keMvUeEI19g)
 
 Built by **Shubham Kumar** · [Portfolio](https://raishubham.tech) · [GitHub](https://github.com/shubhamrai9122-creator)
 
-![Dayleaf landscape](./public/hills.jpg)
+**Quick look without an account:** open the [live app](https://dayleaf-alpha.vercel.app) and choose **Try the demo, no account needed**. The demo journal stays in your browser and is cleared when you leave it.
+
+![Dayleaf Today screen with the 3D thali](./docs/screenshots/today.jpg)
 
 Built for **Assignment 8: AI-Powered Startup Replication Challenge**: research a recently funded startup, then build and deploy an original product inspired by it, with a meaningful AI feature.
 
@@ -19,7 +21,7 @@ Built for **Assignment 8: AI-Powered Startup Replication Challenge**: research a
 | Meaningful AI feature | [AI features](#ai-features): Gemini coach on the user's own journal, local intent retrieval, photo-based dish suggestions |
 | Deployed publicly | https://dayleaf-alpha.vercel.app (Vercel + MongoDB) |
 | Source code on GitHub | This repository |
-| YouTube video | _link to be added_ |
+| YouTube video | [https://www.youtube.com/watch?v=keMvUeEI19g](https://www.youtube.com/watch?v=keMvUeEI19g) |
 
 ## The problem
 
@@ -54,11 +56,22 @@ Dayleaf is an independent implementation, not a copy. It shares no code, assets,
 3. **Log meal:** pick a planned dish, search the catalogue, enter a custom meal or suggest a dish from a photo. Confirm portion and nutrition before saving.
 4. **Coach (Mira):** ask “How am I doing today?”, “What’s for dinner?” or “आज कितना पानी पिया?”
 5. **Progress:** last seven days of any metric, and an editable journal for any past day.
-6. **Accounts:** sign up with a username and passphrase, use the same journal on other devices, keep up to eight profiles, export a profile as JSON, or delete the account.
+6. **Guest demo:** try everything without an account; the demo journal stays in the browser.
+7. **Accounts:** sign up with a username and passphrase, use the same journal on other devices, keep up to eight profiles, export a profile as JSON, or delete the account.
+
+### Screenshots
+
+| Meal plan | Coach Mira with Gemini on |
+| --- | --- |
+| ![Seven-day meal plan and recipe library](./docs/screenshots/meal-plan.jpg) | ![Mira answering “What’s for dinner?” with Gemini](./docs/screenshots/coach-gemini.jpg) |
+
+| Progress: 3D week bars | Phone |
+| --- | --- |
+| ![Last seven days as glass 3D columns](./docs/screenshots/progress.jpg) | <img src="./docs/screenshots/mobile.jpg" alt="Today screen on a phone" width="260"> |
 
 ### Using it
 
-On the [live app](https://dayleaf-alpha.vercel.app), select **Create account**. Use a username, first name and a passphrase of at least 15 characters. Store the passphrase safely: there is no email recovery. Then:
+On the [live app](https://dayleaf-alpha.vercel.app), choose **Try the demo** to look around without signing up, or select **Create account**. Use a username, first name and a passphrase of at least 15 characters. Store the passphrase safely: there is no email recovery. Then:
 
 1. Open **Preferences** with the gear. Choose a diet and focus, try adding “rice, chickpeas, spinach” to the pantry, and adjust the example targets.
 2. In **Meal plan**, pick a day, open a recipe or swap a dish. Heart favourites to influence later plans.
@@ -68,7 +81,7 @@ On the [live app](https://dayleaf-alpha.vercel.app), select **Create account**. 
 
 ## AI features
 
-- **Gemini coach** (`api/coach.ts`, `app/coach.ts`). After the user opts in, Mira sends the question and a compact plain-text summary of that user's journal (today's totals against targets, the planned menu, habits, check-in, the past week and recent chat) to Google Gemini through a server-side Vercel Function. Answers therefore refer to the user's real day, in English or Hindi. The API key stays on the server. Questions about symptoms, treatments or medical diets never leave the browser and get a fixed safety reply. If Gemini is busy or unavailable, Mira answers locally instead.
+- **Gemini coach** (`api/coach.ts`, `app/coach.ts`). After the user opts in, Mira sends the question and a compact plain-text summary of that user's journal (today's totals against targets, the planned menu, habits, check-in, the past week and recent chat) to Google Gemini through a server-side Vercel Function. Answers therefore refer to the user's real day, in English or Hindi. The API key stays on the server. Questions about symptoms, treatments or medical diets never leave the browser and get a fixed safety reply. If Gemini is busy or unavailable, Mira answers locally instead. The Gemini choice is remembered on the device, and every answer is labelled **Answered by Gemini** or **Local reply**. Guests in the demo can use Gemini too, with a per-address rate limit and a daily cap.
 - **Local intent retrieval** (`app/coach.ts`). Without Gemini, Mira encodes questions as word and character-trigram vectors weighted by inverse document frequency, finds the closest topic by cosine similarity, and fills English or Hindi templates with profile, plan, chat and journal data.
 - **Meal ranking** (`app/model.ts`). Dishes are filtered by diet and ingredients to avoid, then scored using pantry matches, focus (for example protein), favourites and recent meals, with daily rotation. Explicit swaps take priority.
 - **Photo suggestions** (`app/coach.ts`). A centre-weighted colour histogram of the photo is compared with 20 illustrated dish references by nearest-neighbour search, entirely in the browser. It suggests dishes; the user confirms the dish and portion.
@@ -104,7 +117,7 @@ flowchart LR
 
 ## Built with AI tools
 
-As the assignment allows, AI tools helped write and debug the code. ChatGPT's Sites builder produced the first version. Claude Code added the 3D scenes, the Vercel deployment and the Gemini coach, and helped debug them. Google Gemini powers the coach at runtime. All features were reviewed, customised and tested in the browser.
+As the assignment allows, AI tools helped write and debug the code. ChatGPT's Sites builder produced the first version; its starter code has since been removed, and the app now runs only on Vercel. Claude Code added the 3D scenes, the Vercel deployment and the Gemini coach, and helped debug them. Google Gemini powers the coach at runtime. All features were reviewed, customised and tested in the browser.
 
 ## Open-source ecosystem
 
@@ -118,27 +131,20 @@ Use Node.js 22.13 or later and a development MongoDB database.
 
 ```sh
 npm ci
-MONGODB_URI=mongodb://127.0.0.1:27017/dayleaf npm run dev:web
+MONGODB_URI=mongodb://127.0.0.1:27017/dayleaf npm run dev
 ```
 
-The dev server only listens on loopback. To try the Gemini coach locally, also set `GEMINI_API_KEY`. Run `npx tsc --noEmit` to check types.
+The dev server only listens on loopback. To try the Gemini coach locally, also set `GEMINI_API_KEY`. The guest demo works without a database.
+
+```sh
+npm test            # unit tests for the planner, journal and coach (Vitest)
+npm run typecheck   # TypeScript
+npm run build       # production build into dist-web
+```
 
 ### Deploy to Vercel
 
-The project's `vercel.json` runs `npm run build:web` and serves `dist-web`, with the functions in `api/`. In the Vercel project, add `MONGODB_URI` (and optionally `GEMINI_API_KEY` and `MONGODB_DB`) as sensitive environment variables, then deploy with `npx vercel deploy --prod`. Give the database user read, write and index-creation rights on the intended database only.
-
-### Original private Sites app
-
-The first version ran on a private Sites deployment (Cloudflare Worker with D1 storage and Sites sign-in). Its code is still here and is independent of the Vercel app:
-
-```sh
-npm run install:ci
-npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_workable_stranger.sql
-npm run dev
-```
-
-Run the SQL migration once per new local database; afterwards `npm run dev` is enough. The development sign-in uses a simulated account.
+The project's `vercel.json` runs `npm run build:web`, serves `dist-web`, sends unknown paths to the app, and runs the functions in `api/`. In the Vercel project, add `MONGODB_URI` (and optionally `GEMINI_API_KEY` and `MONGODB_DB`) as sensitive environment variables, then deploy with `npx vercel deploy --prod`. Give the database user read, write and index-creation rights on the intended database only.
 
 ## Limits and safety
 
@@ -151,3 +157,7 @@ Run the SQL migration once per new local database; afterwards `npm run dev` is e
 ## Future work
 
 Passkey sign-in, independent household logins, dietitian-reviewed regional recipes, evaluation against real meal photos, and guided exercise courses.
+
+## License
+
+[MIT](LICENSE) © 2026 Shubham Kumar

@@ -1,7 +1,7 @@
 "use client"
 import { useState, type FormEvent } from "react"
-import { Eye, EyeOff, LockKeyhole, UserRound, LoaderCircle } from "lucide-react"
-import { authenticate } from "./journal"
+import { AtSign, Eye, EyeOff, LockKeyhole, UserRound, LoaderCircle, Sparkles } from "lucide-react"
+import { authenticate, startDemo } from "./journal"
 
 export function DeleteAccount({ username, disabled }: { username: string; disabled: boolean }) {
   const [show, setShow] = useState(false)
@@ -95,11 +95,11 @@ export default function Access() {
             Dayleaf
           </div>
           <div className="intro">
-            <h2>
+            <p className="slogan" aria-hidden="true">
               Make time
               <br />
               for yourself.
-            </h2>
+            </p>
             <p>Plan your meals, build daily habits and see how far you’ve come.</p>
           </div>
         </div>
@@ -134,19 +134,22 @@ export default function Access() {
             {signup && (
               <label>
                 First name
-                <input
-                  required
-                  name="firstName"
-                  autoComplete="given-name"
-                  maxLength={24}
-                  placeholder="What should we call you?"
-                />
+                <span className="accessField">
+                  <UserRound />
+                  <input
+                    required
+                    name="firstName"
+                    autoComplete="given-name"
+                    maxLength={24}
+                    placeholder="What should we call you?"
+                  />
+                </span>
               </label>
             )}
             <label>
               Username
               <span className="accessField">
-                <UserRound />
+                <AtSign />
                 <input
                   required
                   name="username"
@@ -187,15 +190,26 @@ export default function Access() {
             {signup && (
               <label>
                 Confirm passphrase
-                <input
-                  required
-                  type={visible ? "text" : "password"}
-                  name="confirm"
-                  autoComplete="new-password"
-                  minLength={15}
-                  maxLength={200}
-                  placeholder="Repeat your passphrase"
-                />
+                <span className="accessField">
+                  <LockKeyhole />
+                  <input
+                    required
+                    type={visible ? "text" : "password"}
+                    name="confirm"
+                    autoComplete="new-password"
+                    minLength={15}
+                    maxLength={200}
+                    placeholder="Repeat your passphrase"
+                  />
+                  <button
+                    className="icon quiet"
+                    type="button"
+                    aria-label={visible ? "Hide passphrase" : "Show passphrase"}
+                    onClick={() => setVisible(!visible)}
+                  >
+                    {visible ? <EyeOff /> : <Eye />}
+                  </button>
+                </span>
               </label>
             )}
             {error && (
@@ -233,8 +247,23 @@ export default function Access() {
               </div>
             )}
           </form>
+          <div className="demoEntry">
+            <span>or</span>
+            <button type="button" className="secondary" disabled={busy} onClick={startDemo}>
+              <Sparkles />
+              Try the demo, no account needed
+            </button>
+            <small>The demo journal stays in this browser and is cleared when you leave.</small>
+          </div>
         </div>
       </section>
+      <footer className="accessFoot">
+        <a href="https://github.com/shubhamrai9122-creator/dayleaf" target="_blank" rel="noreferrer">
+          Source on GitHub
+        </a>
+        <span>·</span>
+        <span>Passphrases are hashed; your journal is private. For general wellness, not medical advice.</span>
+      </footer>
     </main>
   )
 }
