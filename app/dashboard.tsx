@@ -54,7 +54,7 @@ import { Breathing, Modal, MealList, DishInfo, Library, MealForm } from "./ui"
 import { Coach, Preferences, Profiles, CheckIn, Progress, exportProfile } from "./views"
 import { HeroScene, Scene, use3D, use3DSetting } from "./three"
 import { useTilt } from "./tilt"
-import { authenticate, loadJournal, saveJournal, SignInRequired, webAccounts } from "./journal"
+import { authenticate, isDemo, loadJournal, saveJournal, SignInRequired, webAccounts } from "./journal"
 import Access, { DeleteAccount } from "./access"
 
 type Tab = "Today" | "Meal plan" | "Coach" | "Progress"
@@ -88,6 +88,7 @@ const statusNames = {
 const home = "Today"
 
 export default function Home() {
+  const demo = isDemo()
   const [data, setData] = useState<Account | null>(null)
   const [error, setError] = useState("")
   const [status, setStatus] = useState<keyof typeof statusNames>("saved")
@@ -208,7 +209,7 @@ export default function Home() {
     return (
       <main className="loading">
         <img src="/favicon.svg" alt="" />
-        <h2>Dayleaf</h2>
+        <h1 className="loadingName">Dayleaf</h1>
         {error ? (
           <>
             <p>{error}</p>
@@ -576,7 +577,13 @@ export default function Home() {
         <footer className="line between wrap">
           <small className="line">
             <CloudCheck />
-            {statusNames[status]}
+            {demo ? "Demo journal, saved only in this browser" : statusNames[status]}
+            {demo && (
+              <>
+                {" · "}
+                <button onClick={() => void signOut()}>Leave demo</button>
+              </>
+            )}
           </small>
           <small>
             Nutrition estimates are approximate. Targets are editable.{" "}
@@ -585,6 +592,12 @@ export default function Home() {
             <button aria-pressed={threeOn} onClick={() => setThree(!threeOn)}>
               3D scenes {threeOn ? "on" : "off"}
             </button>
+            {" · "}
+            <a href="https://github.com/shubhamrai9122-creator/dayleaf" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            {" · "}
+            For general wellness, not medical advice.
           </small>
         </footer>
       </main>

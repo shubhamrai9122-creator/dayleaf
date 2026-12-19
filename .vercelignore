@@ -12,3 +12,5 @@ dist-web
 .env*
 .dev.vars*
 *.pem
+docs
+tests

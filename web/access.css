@@ -25,6 +25,8 @@
 .access {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 14px;
   min-height: 100svh;
   background: #f2f7f3;
   padding: 32px 20px;
@@ -53,7 +55,10 @@
 .intro {
   margin-top: 50px;
 }
-.intro h2 {
+.intro p.slogan {
+  margin: 0;
+  max-width: none;
+  font-weight: 700;
   font-size: clamp(2.35rem, 4.6vw, 3.55rem);
   letter-spacing: -0.047em;
   color: #104934;
@@ -171,4 +176,42 @@
   .accessPanel .segments button {
     font-size: 0.855rem;
   }
+}
+
+/* Guest demo entry and footer */
+.demoEntry {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  text-align: center;
+}
+.demoEntry > span {
+  font-size: 0.8rem;
+  color: #6b7f74;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.demoEntry button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.demoEntry button svg {
+  width: 18px;
+  height: 18px;
+}
+.accessFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #5b6f64;
+  text-align: center;
+}
+.accessFoot a {
+  color: #1d6a4a;
+  font-weight: 600;
 }

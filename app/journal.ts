@@ -9,7 +9,37 @@ export type Loaded = {
   username?: string
 }
 export class SignInRequired extends Error {}
+
+// Guest demo: the whole app without an account. The journal lives only in this
+// browser (localStorage) and never touches the database.
+const DEMO_FLAG = "dayleaf-demo"
+const DEMO_JOURNAL = "dayleaf-demo-journal"
+const store = (kind: "local" | "session") => {
+  try {
+    return kind === "local" ? window.localStorage : window.sessionStorage
+  } catch {
+    return null
+  }
+}
+export const isDemo = () => webAccounts && store("session")?.getItem(DEMO_FLAG) === "1"
+export function startDemo() {
+  store("session")?.setItem(DEMO_FLAG, "1")
+  window.location.replace("/")
+}
+function leaveDemo() {
+  store("session")?.removeItem(DEMO_FLAG)
+  store("local")?.removeItem(DEMO_JOURNAL)
+  window.location.replace("/")
+}
+
 export async function loadJournal(signal: AbortSignal): Promise<Loaded> {
+  if (isDemo()) {
+    let account: Account | null = null
+    try {
+      account = JSON.parse(store("local")?.getItem(DEMO_JOURNAL) || "null") as Account | null
+    } catch {}
+    return { revision: 0, account, firstName: "Guest", username: "" }
+  }
   const response = await fetch("/api/journal", { cache: "no-store", signal })
   if (response.status === 401 && webAccounts) throw new SignInRequired()
   if (!response.ok) throw new Error("Couldn’t open your journal. Please retry in a moment.")
@@ -20,6 +50,10 @@ export async function saveJournal(
   revision: number,
   journalId?: string,
 ): Promise<number> {
+  if (isDemo()) {
+    store("local")?.setItem(DEMO_JOURNAL, JSON.stringify(account))
+    return revision + 1
+  }
   const response = await fetch("/api/journal", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -33,6 +67,7 @@ export async function authenticate(
   action: "register" | "login" | "logout" | "delete",
   details: Record<string, string> = {},
 ) {
+  if (isDemo() && (action === "logout" || action === "delete")) return leaveDemo()
   const response = await fetch("/api/journal", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
